@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}</style>
+<title>戦国武将カード</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: 和紙の台紙に札（カード）を並べる。札は表＝絵と能力、裏＝略伝。上部に地方の絞り込みと並べ替え。 */
+:root{
+  --paper:#efe6d2;      /* 台紙 */
+  --paper-2:#e4d8bd;
+  --ink:#231d16;        /* 墨 */
+  --ink-soft:#5b4f40;
+  --card:#fbf6ea;
+  --frame:#2b2a3a;      /* 札の縁（藍墨） */
+  --gold:#a77d2c;
+  --shu:#b13a26;        /* 朱 */
+  --bar-bg:#e7dcc4;
+  --line:#cdbf9f;
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1b1814;--paper-2:#24201a;--ink:#efe5cf;--ink-soft:#b8aa8f;--card:#2a251e;
+  --frame:#0f0e14;--gold:#d2a64e;--shu:#e06a52;--bar-bg:#3a332a;--line:#4a4135;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1b1814;--paper-2:#24201a;--ink:#efe5cf;--ink-soft:#b8aa8f;--card:#2a251e;
+  --frame:#0f0e14;--gold:#d2a64e;--shu:#e06a52;--bar-bg:#3a332a;--line:#4a4135;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  background-image:radial-gradient(circle at 20% 10%,var(--paper-2) 0,transparent 40%),radial-gradient(circle at 80% 70%,var(--paper-2) 0,transparent 45%);}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:20px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4.6vw,44px);margin:0;letter-spacing:.08em;line-height:1.15;text-wrap:balance}
+h1 small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;letter-spacing:.12em;color:var(--ink-soft);margin-top:6px}
+.count{font-family:var(--f-display);font-size:15px;color:var(--ink-soft)}
+.count b{font-size:26px;color:var(--shu);font-variant-numeric:tabular-nums;margin-right:2px}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;font-weight:500;padding:5px 12px;border-radius:2px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:focus-visible,.card-btn:focus-visible,select:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+.sort{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);margin-left:auto}
+select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:2px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,386px);justify-content:center;gap:24px}
+
+/* 札 */
+.card-btn{all:unset;display:block;cursor:pointer;perspective:1200px;border-radius:10px}
+.flip{position:relative;max-width:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.card-btn[aria-pressed="true"] .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;
+  background:var(--card);border:3px solid var(--frame);box-shadow:0 1px 0 var(--line),0 10px 22px -14px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;overflow:hidden}
+.face::after{content:"";position:absolute;inset:4px;border:1px solid var(--gold);border-radius:6px;pointer-events:none;opacity:.7}
+.front{position:relative}
+.back{transform:rotateY(180deg)}
+
+/* 絵の枠は基準幅 380px。全員同じ基準で表示し、顔と体の大きさを揃える */
+.art{position:relative;flex:0 0 auto;aspect-ratio:380/540;max-width:100%;overflow:hidden;border-bottom:2px solid var(--frame);
+  background:
+    radial-gradient(ellipse 40% 5% at 50% 92%,rgba(60,40,20,.3),transparent 70%),
+    linear-gradient(transparent 80%,color-mix(in srgb,#b89a64 45%,transparent) 80.5%,#d8c7a0),
+    radial-gradient(circle at 54% 42%,#fbf5e6 0,transparent 62%),
+    linear-gradient(160deg,color-mix(in srgb,var(--rc,#888) 30%,#efe4c9),#efe4c9 58%)}
+.art::before{content:"";position:absolute;left:-10%;right:-10%;top:58%;height:22%;opacity:.35;
+  background:radial-gradient(ellipse 30% 60% at 20% 100%,color-mix(in srgb,var(--rc,#888) 60%,#4a4a3a),transparent 70%),
+             radial-gradient(ellipse 35% 75% at 78% 100%,color-mix(in srgb,var(--rc,#888) 45%,#4a4a3a),transparent 70%)}
+.art img{position:absolute;left:50%;bottom:8%;width:var(--iw);height:auto;max-width:none;transform:translateX(-50%);
+  display:block;filter:drop-shadow(0 3px 3px rgba(40,25,10,.25))}
+.plate{position:absolute;top:10px;left:10px;background:#f6efdc;color:#1d1a16;border:2px solid var(--frame);outline:1px solid #f6efdc;
+  font-family:var(--f-display);font-weight:800;writing-mode:vertical-rl;font-size:19px;letter-spacing:.12em;padding:8px 4px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.region{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 7px;color:#fff;border-radius:2px;background:var(--rc,#555)}
+.alias{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;font-family:var(--f-display);font-weight:600;font-size:15px;color:#fff;
+  background:linear-gradient(transparent,rgba(20,14,8,.78));text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+.info{padding:9px 13px 12px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.namebar{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.kana{font-size:11.5px;letter-spacing:.06em;color:var(--ink-soft)}
+.years{font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:12.5px;margin:2px 0 0}
+.stats dt{font-weight:700;color:var(--ink-soft);letter-spacing:.08em}
+.stats dd{margin:0}
+.stats .num{font-family:var(--f-display);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;text-align:right;min-width:1ch;line-height:1}
+.pips{display:flex;gap:3px}
+.pips i{flex:1;max-width:20px;height:11px;border:1.5px solid var(--ink-soft);border-radius:1px;transform:skewX(-12deg)}
+.pips i:nth-child(5){margin-right:4px}
+.pips i.on{background:var(--ink);border-color:var(--ink)}
+.pips i.max{background:var(--shu);border-color:var(--shu)}
+
+.abil{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+.abil small{font-size:11px;color:var(--ink-soft)}.abil b{font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--shu)}
+.abtxt{margin:0 16px;padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;font-size:12.5px;text-align:left}
+.abtxt b{font-family:var(--f-display);color:var(--shu);font-size:15px}
+.sec{font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:.08em;margin:44px 0 2px}.hint2{margin:0 0 16px;font-size:12px;color:var(--ink-soft)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,170px),1fr));gap:16px}
+.it{aspect-ratio:5/7;background:var(--card);border:3px solid var(--frame);border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;min-width:0}
+.it small{align-self:flex-start;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.it i{width:74px;height:74px;border-radius:50%;border:3px double var(--gold);display:grid;place-items:center;font:800 38px/1 var(--f-display);color:var(--shu)}
+.it b{font-family:var(--f-display);font-weight:800;font-size:16px}.it em{font-style:normal;font-size:12px;line-height:1.5;min-height:3em}
+
+/* 城・戦場カード：横長の絵＋競う能力・得点。押すと裏返り由来を表示 */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:20px}
+.pc .front{background:var(--card)}
+.part{position:relative;aspect-ratio:16/9;overflow:hidden;border-bottom:2px solid var(--frame);background:#9cc6e8}
+.part img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pname{position:absolute;top:10px;left:10px;background:#f6efdc;color:#1d1a16;border:2px solid var(--frame);outline:1px solid #f6efdc;
+  font-family:var(--f-display);font-weight:800;font-size:18px;letter-spacing:.08em;padding:4px 10px;line-height:1.2;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.kind{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;letter-spacing:.1em;padding:3px 8px;border-radius:2px;color:#fff;background:#3b3226}
+.kind.bf{background:#8a3b2c}
+.pinfo{padding:9px 13px 12px;display:flex;flex-direction:column;gap:7px}
+.pcap{margin:0;font-size:12.5px;line-height:1.55;color:var(--ink-soft);min-height:3.1em}
+.prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:7px}
+.mode{font-size:12px;font-weight:700;padding:3px 9px;border-radius:2px;color:#fff;background:var(--mc)}
+.mode b{font-family:var(--f-display);font-size:15px;margin-right:1px}
+.pts{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft)}
+.pts b{font-family:var(--f-display);font-size:22px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+.rw{font-size:11.5px;font-weight:700;color:var(--gold);border:1.5px solid var(--gold);border-radius:2px;padding:1px 7px}
+.pref{margin-left:auto;font-size:11.5px;color:var(--ink-soft)}
+.pc .back{padding:14px 16px 12px;gap:8px;font-size:12.5px}
+.pc .back h3{margin:0;font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.06em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pc .back h3 small{font-family:var(--f-body);font-weight:500;font-size:11.5px;color:var(--ink-soft);letter-spacing:.04em}
+.pc .back p{margin:0;line-height:1.65;flex:1;min-height:0;overflow:auto}
+.prk{margin:0;display:flex;flex-direction:column;gap:3px;font-size:11.5px;border-top:1px dashed var(--line);padding-top:6px}
+.prk div{display:grid;grid-template-columns:6.5em 1fr;gap:6px}.prk dt{font-weight:700;color:var(--ink-soft)}.prk dt b{color:var(--shu)}.prk dd{margin:0}
+.yk{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:11.5px;color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:6px}
+.yk span{font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:1px 6px}
+/* 裏 */
+.back .head{padding:16px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.back .vname{font-family:var(--f-display);font-weight:800;writing-mode:vertical-rl;font-size:24px;letter-spacing:.1em;line-height:1;color:var(--ink)}
+.back .meta{font-size:12px;color:var(--ink-soft);display:flex;flex-direction:column;gap:2px;min-width:0}
+.back .meta strong{font-family:var(--f-display);font-size:16px;color:var(--shu);font-weight:800}
+.back .bio{margin:0;padding:10px 16px;font-size:12.5px;line-height:1.7;flex:1;min-height:0;overflow:auto}
+.back .ranks{margin:0 16px;padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:4px;font-size:11.5px}
+.back .ranks div{display:grid;grid-template-columns:5.5em 1fr;gap:6px}
+.back .ranks dt{font-weight:700;color:var(--ink-soft)}
+.back .ranks dt b{color:var(--shu);font-variant-numeric:tabular-nums}
+.back .ranks dd{margin:0;min-width:0}
+.back .feat{margin:0 16px 12px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--ink-soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.back .feat b{color:var(--ink);font-weight:700}
+.back .total{font-family:var(--f-display);white-space:nowrap}
+.back .total b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.hint{font-size:12px;color:var(--ink-soft);margin:-12px 0 18px}
+footer{margin-top:36px;font-size:12px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:12px}
+
+@media (max-width:440px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media (max-width:520px){
+  .plate{font-size:15px;padding:6px 3px}.alias{font-size:13px}.info{padding:7px 9px 9px}
+  .stats{font-size:11px}.back .bio{font-size:12px;padding:10px 12px}.back .head{padding:12px}
+  .back .vname{font-size:19px}.sort{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.flip,.art img{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>戦国武将カード<small>ちびキャラ図鑑2より 十八将</small></h1>
+    <div class="count"><b id="cnt">18</b>枚</div>
+  </header>
+  <div class="controls">
+    <div class="chips" id="chips" role="group" aria-label="地方で絞り込み"></div>
+    <label class="sort" for="sort">並べ替え
+      <select id="sort">
+        <option value="def">図鑑順</option>
+        <option value="total">総合</option>
+        <option value="mil">統率</option>
+        <option value="pol">政治</option>
+        <option value="val">武勇</option>
+        <option value="born">生年</option>
+      </select>
+    </label>
+  </div>
+  <p class="hint">札を押すと裏返り、固有能力の効果、略伝、能力値の根拠が読めます。</p>
+  <div class="grid" id="grid"></div>
+  <h2 class="sec">城・戦場カード</h2>
+  <p class="hint2">武将を置いて競う場所の札です。札ごとに競う能力（統率・政治・武勇）と、勝つと得る点（1〜10）が決まっています。点の低い場所では、褒美として武将札か道具札ももらえます。押すと裏返り、由来が読めます。</p>
+  <div class="chips" id="pchips" role="group" aria-label="城・戦場の絞り込み" style="margin-bottom:16px"></div>
+  <div class="pgrid" id="pgrid"></div>
+  <h2 class="sec">道具カード</h2>
+  <p class="hint2">置いた武将に1枚まで付けて使います。使ったら捨て札です。</p>
+  <div class="items" id="items"></div>
+  <footer>絵は「戦国武将ちびキャラ図鑑2」PDFより。統率は最大で率いたことのある兵数（推定）による10段階（20万以上＝10、10万＝9、5万＝8、3万＝7、2.5万＝6、2万＝5、1万＝4、7千＝3、1千＝2、それ未満＝1）。政治は「戦国ランキング」の順位を10段階にしたもの（30人中の順位を3人ずつ区切り、1〜3位＝10、4〜6位＝9 … 28〜30位＝1）。武勇は個人の武功・寡兵での戦果・敵や他家からの評価による目安で、伝承を含みます。いずれも目安で、歴史学上の定説ではありません。生没年は通説に拠ります。<br>
+  城・戦場カードの絵は「日本の名城30選 かわいいイラスト集」PDFより。競う能力は、大軍の攻防や大きな城郭で知られる場所＝統率、少ない兵での籠城・撃退で知られる場所＝武勇、城下町や交易で栄えた場所（「戦国ランキング」の豊かさが軍事より上位）＝政治としました。得点は「戦国ランキング」の順位（統率・武勇の場所は軍事、政治の場所は豊かさの順位）で32枚を並べ、上から約3枚ずつ10〜1点としました（同じ順位は同じ点。ランキングにない関ヶ原は1位、真田丸は4〜5位、三方ヶ原は9〜10位相当として扱いました）。4点以下の場所は褒美付きで、統率・武勇の城では城兵を召し抱える意味で武将札、政治の城では城下の名物として道具札をもらえます（3〜4点は1枚、1〜2点は2枚）。</footer>
+</div>
+
+<script>
+const REGIONS={"東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","北陸":"#5c5a8a","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","四国":"#a0522d","九州":"#3f4d6b"};
+const W=[
+ ["date_masamune","伊達政宗","だて まさむね",1567,1636,"東北","陸奥","独眼竜","幼くして右目を失いながら、二十代で奥州南部をほぼ手中に収めた。豊臣・徳川の世を巧みに渡り、仙台藩六十二万石の礎を築く。慶長遣欧使節を送るなど海外にも目を向けた。","三日月の前立て・眼帯"],
+ ["mogami_yoshiaki","最上義光","もがみ よしあき",1546,1614,"東北","出羽","羽州の狐","謀略と武勇で出羽の国人衆をまとめ、最上家の最盛期を築いた。慶長出羽合戦では上杉の大軍を退け、山形五十七万石の大大名となる。伊達政宗の伯父にあたる。","長谷堂城の攻防"],
+ ["satake_yoshishige","佐竹義重","さたけ よししげ",1547,1612,"関東","常陸","鬼義重・坂東太郎","常陸を拠点に北条・伊達と渡り合った北関東の雄。七人を一度に斬ったとの逸話から「鬼義重」と恐れられた。常陸統一を進め、佐竹家の全盛期を築く。","沼尻の合戦"],
+ ["hojo_ujiyasu","北条氏康","ほうじょう うじやす",1515,1571,"関東","相模","相模の獅子","後北条氏三代目。河越夜戦で数に勝る連合軍を破り、関東の覇権を確立した。検地や税制の整備にも力を注ぎ、民政に優れた名君と評される。","河越夜戦"],
+ ["takeda_shingen","武田信玄","たけだ しんげん",1521,1573,"甲信越","甲斐","甲斐の虎","甲斐から信濃・駿河へと版図を広げた戦国最強の呼び声高い名将。上杉謙信と川中島で五度にわたり争う。信玄堤に代表される治水や分国法など、内政でも名を残す。","風林火山の旗"],
+ ["uesugi_kenshin","上杉謙信","うえすぎ けんしん",1530,1578,"甲信越","越後","越後の龍・軍神","毘沙門天を篤く信仰し、義のために戦った越後の名将。関東管領として幾度も関東へ出兵し、川中島では武田信玄と激闘を繰り広げた。生涯の戦績は圧倒的とされる。","毘の旗・白頭巾"],
+ ["sanada_nobushige","真田信繁（幸村）","さなだ のぶしげ",1567,1615,"甲信越","信濃","日本一の兵","昌幸の次男。大坂冬の陣で出城「真田丸」を築いて徳川勢を撃退し、夏の陣では家康本陣に迫る突撃を見せた。敵方からも「日本一の兵」と讃えられる。","六文銭・鹿角の兜"],
+ ["oda_nobunaga","織田信長","おだ のぶなが",1534,1582,"東海","尾張","第六天魔王","桶狭間で今川義元を討ち、天下布武を掲げて畿内を制圧。楽市楽座や鉄砲の大量運用など新しい手法で時代を動かした。天下統一を目前に本能寺に斃れる。","天下布武の印"],
+ ["toyotomi_hideyoshi","豊臣秀吉","とよとみ ひでよし",1537,1598,"東海","尾張","天下人・人たらし","足軽から身を起こし、信長亡き後に天下統一を成し遂げた。太閤検地や刀狩で近世社会の土台を作る。人の心をつかむ才に長け、墨俣一夜城などの逸話を残す。","千成瓢箪"],
+ ["tokugawa_ieyasu","徳川家康","とくがわ いえやす",1543,1616,"東海","三河","天下泰平の礎","幼少期を人質として過ごし、忍耐の末に関ヶ原で勝利を収めた。江戸に幕府を開き、二百六十年続く泰平の世を築く。慎重さと粘り強さの武将。","厭離穢土欣求浄土の旗"],
+ ["imagawa_yoshimoto","今川義元","いまがわ よしもと",1519,1560,"東海","駿河","海道一の弓取り","駿河・遠江・三河を治めた東海の大大名。分国法「今川仮名目録」を追加するなど領国経営に優れた。上洛の途上、桶狭間で織田信長の奇襲を受け討たれる。","今川仮名目録追加"],
+ ["honda_tadakatsu","本多忠勝","ほんだ ただかつ",1548,1610,"東海","三河","家康に過ぎたる者","徳川四天王の一人。名槍「蜻蛉切」を手に、生涯五十余度の合戦で傷一つ負わなかったと伝わる。敵将からも「家康に過ぎたるもの」と称えられた。","蜻蛉切・鹿角の兜"],
+ ["akechi_mitsuhide","明智光秀","あけち みつひで",1528,1582,"近畿","丹波・近江","惟任日向守","教養豊かな文武両道の将として信長に重用され、丹波を平定し坂本城を築いた。天正十年、本能寺で主君を討つが、山崎の戦いで秀吉に敗れる。","本能寺の変"],
+ ["ishida_mitsunari","石田三成","いしだ みつなり",1560,1600,"近畿","近江","豊臣家五奉行","秀吉の側近として検地や兵站を担った能吏。秀吉の死後、豊臣家を守るため西軍を率いて関ヶ原で家康と戦うが敗れた。「三献茶」の逸話で知られる。","大一大万大吉の旗"],
+ ["kuroda_kanbei","黒田官兵衛","くろだ かんべえ",1546,1604,"近畿","播磨","天下の軍師","秀吉の軍師として中国攻めや備中高松城の水攻めを献策した。有岡城に一年幽閉されても節を曲げなかった。出家後は如水と号し、福岡藩黒田家の礎を築く。","高松城水攻め"],
+ ["matsunaga_hisahide","松永久秀","まつなが ひさひで",1508,1577,"近畿","大和","梟雄","三好長慶に仕えて頭角を現し、大和を支配した。信長に仕えては背くを繰り返し、最期は名物茶釜「平蜘蛛」とともに信貴山城で果てたと伝わる。","平蜘蛛の茶釜"],
+ ["mori_motonari","毛利元就","もうり もとなり",1497,1571,"中国","安芸","謀神","安芸の小領主から出発し、厳島の戦いで陶晴賢を破って中国地方の覇者となった。三人の息子に結束を説いた「三本の矢」の教えで名高い。","厳島の戦い"],
+ ["shimazu_yoshihiro","島津義弘","しまづ よしひろ",1535,1619,"九州","薩摩","鬼島津","兄・義久を支え、九州制覇の戦いで先陣を担った猛将。朝鮮の泗川で大軍を破り、関ヶ原では敵中突破の退却「島津の退き口」で生還した。","丸に十の字"],
+];
+/* 戦国ランキング.md の武将ランキング：[軍事順位, 政治順位, 軍事の根拠, 政治の根拠] */
+const RANK={
+ oda_nobunaga:[1,3,"桶狭間・長篠で勝利","楽市楽座、関所撤廃"],
+ toyotomi_hideyoshi:[2,2,"天下統一","太閤検地、刀狩"],
+ tokugawa_ieyasu:[3,1,"関ヶ原・大坂の陣で勝利","長期政権の江戸幕府を樹立"],
+ takeda_shingen:[4,6,"三方ヶ原で大勝","分国法、治水"],
+ uesugi_kenshin:[5,15,"手取川などで勝利","交易は振興したが家臣の離反も"],
+ mori_motonari:[6,5,"厳島で大軍を破る","一族で支える体制を構築"],
+ shimazu_yoshihiro:[7,27,"木崎原・泗川で寡兵勝利","統治は兄・義久の役割が大"],
+ hojo_ujiyasu:[8,4,"河越夜戦","検地、税制改革"],
+ tachibana_muneshige:[9,22,"碧蹄館などで活躍","旧領復帰後に藩政を再建"],
+ chosokabe_motochika:[10,14,"四国の大半を制圧","分国法を制定"],
+ date_masamune:[11,9,"摺上原で勝利","仙台の町づくり、新田開発"],
+ sanada_masayuki:[12,19,"上田で徳川軍を撃退","巧みな外交の一方、領国は小規模"],
+ kuroda_kanbei:[13,23,"九州などで戦功","調整役の功は大、領国経営の期間は短め"],
+ shibata_katsuie:[14,25,"北陸攻略、賤ヶ岳で敗北","越前統治は短期間"],
+ honda_tadakatsu:[15,29,"多くの合戦で武功","桑名の整備が中心"],
+ sanada_nobushige:[16,30,"大坂の陣で奮戦","統治実績が乏しい"],
+ miyoshi_nagayoshi:[17,7,"江口の戦いで勝利","畿内政権を樹立"],
+ akechi_mitsuhide:[18,13,"丹波平定","丹波・坂本を統治"],
+ kato_kiyomasa:[19,10,"朝鮮出兵で奮戦","治水、熊本の町づくり"],
+ amago_tsunehisa:[20,17,"山陰で勢力拡大","大名権力の基礎を構築"],
+ satake_yoshishige:[21,21,"北条・伊達に対抗","常陸支配を強化"],
+ satomi_yoshitaka:[22,20,"北条と長期抗戦","房総の支配を拡大"],
+ mogami_yoshiaki:[23,12,"長谷堂城の防衛","城下町と舟運の整備"],
+ ukita_naoie:[24,18,"明善寺で勝利、謀略中心","岡山発展の基礎"],
+ imagawa_yoshimoto:[25,8,"三河へ拡大も桶狭間で敗死","分国法の追加、検地"],
+ saito_dosan:[26,16,"織田信秀を撃退","美濃を掌握も内紛で敗死"],
+ azai_nagamasa:[27,26,"野良田で勝利後、滅亡","支配は北近江中心"],
+ matsunaga_hisahide:[28,28,"大和で戦うも最後は敗北","実務力はあるが政権は不安定"],
+ ishida_mitsunari:[29,11,"忍城で苦戦、関ヶ原で敗北","検地や兵站を担当"],
+ asakura_yoshikage:[30,24,"好機を逃し滅亡","一乗谷の繁栄を維持"]
+};
+/* 武勇：[値, 根拠]。個人の武功・寡兵での戦果・敵や他家からの評価による主観の目安（伝承を含む） */
+const VAL={"honda_tadakatsu":[10,"57回の合戦で無傷と伝わる（伝承）。一言坂で殿を務め、小牧・長久手では約500で秀吉の大軍に対峙"],
+ "sanada_nobushige":[10,"真田丸で徳川方を撃退。夏の陣では家康本陣に突入し、島津家側の記録で「日本一の兵」"],
+ "shimazu_yoshihiro":[9,"木崎原で約300の兵で伊東軍約3千を破る。関ヶ原では敵中を突破して退却"],
+ "uesugi_kenshin":[9,"自ら前線に立つ将として知られ、川中島で信玄に斬り込んだと伝わる（伝承）"],
+ "satake_yoshishige":[8,"「鬼義重」の異名。一度に七人を斬ったと伝わる（伝承）"],
+ "date_masamune":[8,"人取橋で約7千を率いて約3万の連合軍と戦い、自らも矢玉を受けたと伝わる"],
+ "takeda_shingen":[7,"川中島で本陣に迫られても退かなかったと伝わる（伝承）。本人の武功より采配の将"],
+ "hojo_ujiyasu":[7,"河越夜戦で約8千で大軍を破ったとされる。体の向こう傷が「氏康傷」と伝わる（伝承）"],
+ "tokugawa_ieyasu":[6,"「海道一の弓取り」と称される。三方ヶ原では劣勢を承知で出撃したが大敗"],
+ "mogami_yoshiaki":[6,"怪力の逸話が残る（伝承）。長谷堂の追撃で先頭に立ち、兜に銃弾を受けたと伝わる"],
+ "oda_nobunaga":[7,"桶狭間で寡兵勝利。天王寺では約3千で約1万5千に突入し足を負傷。以後は指揮が中心"],
+ "akechi_mitsuhide":[5,"鉄砲の名手と伝わる（伝承）。個人の武功より、丹波平定などの用兵が評価の中心"],
+ "mori_motonari":[4,"初陣の有田中井手で寡兵勝利。以後は謀略と采配が中心"],
+ "kuroda_kanbei":[4,"英賀で約500の兵で毛利方約5千を退けたとされる。本領は軍略"],
+ "matsunaga_hisahide":[3,"東大寺大仏殿の戦いで三好三人衆を破る。個人の武功の話は少ない"],
+ "toyotomi_hideyoshi":[2,"金ヶ崎の退き口で殿を務めた。本領は調略と兵站で、個人の武勇の話は少ない"],
+ "imagawa_yoshimoto":[2,"桶狭間で討たれる際、敵の指を食いちぎったと伝わる（伝承）。武功の話は少ない"],
+ "ishida_mitsunari":[1,"忍城攻めで苦戦。関ヶ原の奮戦は島左近ら家臣の働きが大きい"]};
+/* 統率：[値, 最大で率いた兵数の推定, 根拠] */
+const TROOP={"toyotomi_hideyoshi":[10, 220000, "約21〜22万・小田原征伐（1590）"],
+ "tokugawa_ieyasu":[10, 200000, "約20万・大坂冬の陣（1614）"],
+ "uesugi_kenshin":[9, 100000, "約10万・小田原城攻め（1561）。連合軍の総数で、誇張とする説も強い"],
+ "oda_nobunaga":[8, 75000, "約7〜8万・長島一向一揆攻め（1574）"],
+ "mori_motonari":[7, 35000, "約3〜3.5万・第二次月山富田城の戦い"],
+ "satake_yoshishige":[7, 30000, "約3万・人取橋の戦い（1585）。連合軍の総数"],
+ "takeda_shingen":[6, 27500, "約2.5〜3万・西上作戦（1572）。援軍を含む"],
+ "imagawa_yoshimoto":[6, 25000, "約2.5万・桶狭間の戦い（1560）。諸説あり"],
+ "date_masamune":[5, 23000, "約2.3万・摺上原の戦い（1589）"],
+ "ishida_mitsunari":[5, 23000, "約2.3万・忍城攻め（1590）。関ヶ原の西軍は含めない"],
+ "hojo_ujiyasu":[5, 20000, "約2万・第二次国府台合戦（1564）"],
+ "akechi_mitsuhide":[4, 16000, "約1.3〜1.6万・本能寺の変と山崎の戦い（1582）"],
+ "shimazu_yoshihiro":[4, 10000, "約1万・慶長の役（1597〜98）"],
+ "kuroda_kanbei":[3, 9500, "約9千〜1万・石垣原の戦い（1600）"],
+ "matsunaga_hisahide":[3, 8000, "約8千・信貴山城の籠城（1577）。記録が少なく不確か"],
+ "mogami_yoshiaki":[3, 7000, "約7千・長谷堂城の戦い（1600）"],
+ "sanada_nobushige":[2, 5500, "約5〜6千・大坂冬の陣の真田丸（1614）"],
+ "honda_tadakatsu":[1, 500, "約500・関ヶ原の戦い（1600）。主力は子の忠政が別に率いた"]};
+/* ===== 固有能力と道具（カードページと共通のデータ） ===== */
+const ABIL={
+ akechi_mitsuhide:["本能寺の変","相手が織田信長なら必ず勝つ"],
+ oda_nobunaga:["桶狭間の奇襲","相手が今川義元なら必ず勝つ"],
+ sanada_nobushige:["家康本陣突撃","相手が徳川家康なら必ず勝つ"],
+ toyotomi_hideyoshi:["人たらし","相手の固有能力を無効にする"],
+ tokugawa_ieyasu:["天下泰平","引き分けになるとき勝つ"],
+ imagawa_yoshimoto:["海道一の弓取り","別の場所に東海の味方がいれば自分の値+2"],
+ takeda_shingen:["風林火山","戦場なら自分の値+2"],
+ uesugi_kenshin:["毘沙門天の加護","相手の道具を無効にする"],
+ date_masamune:["独眼竜の意地","相手の総合が自分より高ければ自分の値+2"],
+ mogami_yoshiaki:["羽州の狐","相手の値-2"],
+ satake_yoshishige:["鬼義重","武勇で競う場所なら自分の値+2"],
+ hojo_ujiyasu:["相模の獅子","城なら自分の値+2"],
+ honda_tadakatsu:["無傷の勇将","負けても捨て札にならず手札に戻る"],
+ kuroda_kanbei:["水攻め","城なら相手の値を半分にする（端数切り捨て）"],
+ matsunaga_hisahide:["平蜘蛛の道連れ","負けるとき引き分けにする"],
+ ishida_mitsunari:["三献茶","別の場所の味方全員の値+1"],
+ mori_motonari:["三本の矢","3か所すべてに味方がいれば味方全員の値+1"],
+ shimazu_yoshihiro:["島津の退き口","負けたとき相手が得る点を3減らす"]
+};
+const ITEMS=[
+ {id:"nihongo",name:"名槍・日本号",g:"槍",type:"武器",desc:"武勇で競う場所なら値+3"},
+ {id:"tanegashima",name:"種子島",g:"銃",type:"武器",desc:"戦場なら値+2"},
+ {id:"ozutsu",name:"大筒・国崩し",g:"砲",type:"武器",desc:"城なら値+3"},
+ {id:"masamune",name:"名刀・正宗",g:"刀",type:"武器",desc:"どこでも値+1"},
+ {id:"gunbai",name:"軍配",g:"采",type:"道具",desc:"統率で競う場所なら値+3"},
+ {id:"chaki",name:"名物茶器",g:"茶",type:"道具",desc:"政治で競う場所なら値+3"},
+ {id:"gusoku",name:"当世具足",g:"鎧",type:"道具",desc:"相手の効果で値が下がらない"},
+ {id:"shinobi",name:"忍び",g:"忍",type:"計略",desc:"相手の道具を無効にする"},
+ {id:"missho",name:"内応の密書",g:"密",type:"計略",desc:"相手の固有能力を無効にする"},
+ {id:"hyoro",name:"兵糧攻め",g:"糧",type:"計略",desc:"相手の値-2"},
+ {id:"kage",name:"影武者",g:"影",type:"計略",desc:"負けても武将が手札に戻る"},
+ {id:"hayauma",name:"早馬",g:"馬",type:"計略",desc:"勝てば得る点+3"}
+];
+const LAB=["統率","政治","武勇"];
+const lv=r=>10-Math.floor((r-1)/3); /* 1〜3位=10, 4〜6位=9 … 28〜30位=1 */
+/* 表示寸法 [幅, 高さ]。顔と体の大きさを佐竹義重に合わせて調整済み（画像は2倍の解像度） */
+const SIZE={satake_yoshishige:[190, 437],
+ date_masamune:[248, 374],
+ mogami_yoshiaki:[230, 385],
+ hojo_ujiyasu:[231, 348],
+ takeda_shingen:[262, 376],
+ uesugi_kenshin:[217, 352],
+ oda_nobunaga:[166, 365],
+ toyotomi_hideyoshi:[186, 390],
+ tokugawa_ieyasu:[208, 350],
+ imagawa_yoshimoto:[160, 388],
+ honda_tadakatsu:[215, 472],
+ sanada_nobushige:[244, 450],
+ kuroda_kanbei:[188, 322],
+ matsunaga_hisahide:[163, 364],
+ ishida_mitsunari:[170, 370],
+ mori_motonari:[256, 386],
+ akechi_mitsuhide:[204, 370],
+ shimazu_yoshihiro:[326, 335]};
+/* 図鑑2に載っている武将（図鑑2の並び順） */
+const ORDER=["date_masamune","mogami_yoshiaki","satake_yoshishige","hojo_ujiyasu","takeda_shingen","uesugi_kenshin",
+ "oda_nobunaga","toyotomi_hideyoshi","tokugawa_ieyasu","imagawa_yoshimoto","honda_tadakatsu","sanada_nobushige",
+ "kuroda_kanbei","matsunaga_hisahide","ishida_mitsunari","mori_motonari","akechi_mitsuhide","shimazu_yoshihiro"];
+const data=ORDER.map(id=>W.find(w=>w[0]===id)).map((w,i)=>{const r=RANK[w[0]];const v=VAL[w[0]];const m=TROOP[w[0]];const s=[m[0],lv(r[1]),v[0]];
+  return {id:w[0],name:w[1],kana:w[2],b:w[3],d:w[4],region:w[5],prov:w[6],alias:w[7],bio:w[8],feat:w[9],idx:i,rk:[r[0],r[1]],troops:m[1],why:[m[2],r[3],v[1]],s,total:s[0]+s[1]+s[2]}});
+
+const grid=document.getElementById("grid"),chips=document.getElementById("chips"),sortSel=document.getElementById("sort"),cnt=document.getElementById("cnt");
+let region="すべて";
+function plateName(n){return n.replace(/（.*）/,"")}
+function card(w){
+  const bars=w.s.map((v,k)=>`<dt>${LAB[k]}</dt><dd class="pips" role="img" aria-label="${LAB[k]} 10段階中${v}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<i class="${n<=v?(v===10?"on max":"on"):""}"></i>`).join("")}</dd><dd class="num">${v}</dd>`).join("");
+  return `<button class="card-btn" type="button" aria-pressed="false" aria-label="${w.name}の札。押すと裏返ります" style="--rc:${REGIONS[w.region]}">
+  <div class="flip">
+    <div class="face front">
+      <div class="art"><img src="img/${w.id}.webp" alt="${w.name}のちびキャラ" loading="lazy" width="${SIZE[w.id][0]}" height="${SIZE[w.id][1]}" style="--iw:${(SIZE[w.id][0]/3.8).toFixed(3)}%">
+        <span class="plate">${plateName(w.name)}</span><span class="region">${w.region}</span>
+        <span class="alias">${w.alias}</span></div>
+      <div class="info">
+        <div class="namebar"><span class="kana">${w.kana}</span><span class="years">${w.b}–${w.d}</span></div>
+        <dl class="stats">${bars}</dl>
+        <div class="abil"><small>固有能力</small><b>${ABIL[w.id][0]}</b></div>
+      </div>
+    </div>
+    <div class="face back">
+      <div class="head"><span class="vname">${plateName(w.name)}</span>
+        <div class="meta"><strong>${w.alias}</strong><span>${w.kana}</span><span>${w.prov}（${w.region}）</span><span>${w.b}年 – ${w.d}年</span></div></div>
+      <p class="bio">${w.bio}</p>
+      <div class="abtxt"><b>${ABIL[w.id][0]}</b><span>${ABIL[w.id][1]}</span></div>
+      <dl class="ranks">${LAB.map((l,k)=>`<div><dt>${l} <b>${k===1?w.rk[k]+"位":w.s[k]}</b></dt><dd>${w.why[k]}</dd></div>`).join("")}</dl>
+      <div class="feat">ゆかり：<b>${w.feat}</b><span class="total">総合 <b>${w.total}</b>/30</span></div>
+    </div>
+  </div></button>`;
+}
+function render(){
+  let list=data.filter(w=>region==="すべて"||w.region===region);
+  const k=sortSel.value;
+  if(k==="total")list.sort((a,b)=>b.total-a.total);
+  else if(k==="born")list.sort((a,b)=>a.b-b.b);
+  else if(k==="mil")list.sort((a,b)=>b.troops-a.troops);
+  else if(k==="val")list.sort((a,b)=>b.s[2]-a.s[2]);
+  else if(k==="pol")list.sort((a,b)=>a.rk[1]-b.rk[1]);
+  if(k==="total")list.sort((a,b)=>b.total-a.total||a.rk[1]-b.rk[1]);
+  grid.innerHTML=list.map(card).join("");
+  cnt.textContent=list.length;
+}
+grid.addEventListener("click",e=>{const b=e.target.closest(".card-btn");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true")});
+["すべて",...Object.keys(REGIONS).filter(r=>data.some(w=>w.region===r))].forEach(r=>{
+  const n=r==="すべて"?data.length:data.filter(w=>w.region===r).length;
+  const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=`${r} ${n}`;
+  b.setAttribute("aria-pressed",r===region?"true":"false");
+  b.onclick=()=>{region=r;chips.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));render()};
+  chips.appendChild(b);
+});
+document.getElementById("items").innerHTML=ITEMS.map(t=>`<div class="it"><small>${t.type}</small><i>${t.g}</i><b>${t.name}</b><em>${t.desc}</em></div>`).join("");
+sortSel.onchange=render;
+render();
+
+/* ===== 城・戦場カード（日本の名城30選 かわいいイラスト集） =====
+   [id, 名前, よみ, 所在地, 種類, 競う能力, 得点, PDFの添え書き, 由来, ゆかりの武将, 戦国ランキング[軍事順位, 豊かさ順位]] */
+const MODE={mil:["統率","#3d5a8a"],pol:["政治","#2f7563"],val:["武勇","#b13a26"]};
+const PL=[
+ ["sanadamaru","真田丸","さなだまる","大阪府","城","val",9,"大坂の陣を支えた出丸","1614年の大坂冬の陣で、真田信繁が大坂城の南に築いた出城。押し寄せる徳川方を鉄砲で撃退し、信繁の名を天下に知らしめた。",["sanada_nobushige","tokugawa_ieyasu"],null],
+ ["sekigahara","関ヶ原","せきがはら","岐阜県","戦場","mil",10,"天下分け目の合戦の地","1600年、徳川家康の東軍と石田三成の西軍が戦った天下分け目の合戦。小早川秀秋の寝返りもあり、およそ半日で東軍が勝った。",["tokugawa_ieyasu","ishida_mitsunari","shimazu_yoshihiro","honda_tadakatsu"],null],
+ ["mikatagahara","三方ヶ原","みかたがはら","静岡県","戦場","mil",6,"遠州の台地を舞台にした戦い","1572年、西へ進む武田信玄が浜松城の徳川家康を誘い出し、台地の上で大勝した戦い。家康の生涯最大の敗戦とされる。",["takeda_shingen","tokugawa_ieyasu","honda_tadakatsu"],null],
+ ["odawara","小田原城","おだわらじょう","神奈川県","城","mil",10,"白く端正な天守／海と山を望む城","北条氏五代の本拠。城下町ごと堀で囲む総構えで、上杉謙信や武田信玄の攻撃を退けた。1590年、豊臣秀吉の大軍に囲まれ開城。",["hojo_ujiyasu","uesugi_kenshin","takeda_shingen","toyotomi_hideyoshi"],[2,2]],
+ ["kumamoto","熊本城","くまもとじょう","熊本県","城","mil",10,"黒壁と武者返し／力強くそびえる名城","加藤清正が築いた名城。上に行くほど反り返る高い石垣は「武者返し」と呼ばれ、敵を寄せつけない。",[],[3,10]],
+ ["himeji","姫路城","ひめじじょう","兵庫県","城","mil",9,"白鷺のような姿／優雅に広がる城郭","黒田官兵衛が羽柴秀吉に譲り、中国攻めの拠点となった城。今の白い天守は池田輝政が築いたもので、世界遺産。",["kuroda_kanbei","toyotomi_hideyoshi"],[4,9]],
+ ["gassantoda","月山富田城","がっさんとだじょう","島根県","城","val",8,"山の尾根に広がる城郭／自然と調和する山城","尼子氏の本拠。大内氏の大軍を退けた難攻不落の山城だったが、毛利元就の長い包囲の末に開城した。",["mori_motonari"],[5,16]],
+ ["kasugayama","春日山城","かすがやまじょう","新潟県","城","mil",8,"山に築かれた城郭／尾根に広がる曲輪","上杉謙信の居城。山全体に曲輪を巡らせた大きな山城で、ここから関東や川中島へ出陣した。",["uesugi_kenshin"],[6,11]],
+ ["edo","江戸城","えどじょう","東京都","城","pol",10,"広がる石垣と濠／都の中心を守る城","太田道灌が築き、徳川家康が入って大きく造り替えた。江戸幕府の本拠となり、町は日本一の大都市へ育った。",["tokugawa_ieyasu"],[7,3]],
+ ["nanao","七尾城","ななおじょう","石川県","城","mil",7,"尾根に広がる山城／石垣に建つ城郭","能登畠山氏の居城。上杉謙信の攻撃に一年近く耐えたが、1577年に落城した。",["uesugi_kenshin"],[8,17]],
+ ["odani","小谷城","おだにじょう","滋賀県","城","mil",6,"山の尾根に続く曲輪／戦国の山城","浅井長政の居城。織田信長に3年余り抵抗したが、1573年に羽柴秀吉らの攻撃で落城した。",["oda_nobunaga","toyotomi_hideyoshi"],[9,21]],
+ ["koriyama","吉田郡山城","よしだこおりやまじょう","広島県","城","val",5,"山を広く使った城郭／幾重にも続く曲輪","毛利元就の本拠。1540年、尼子の大軍に囲まれたが、少ない兵で耐え抜き撃退した。",["mori_motonari"],[10,15]],
+ ["ueda","上田城","うえだじょう","長野県","城","val",5,"赤い櫓門と石垣／歴史を伝える城","真田昌幸が築いた城。1585年と1600年の二度、数で勝る徳川軍を退けた。二度目には信繁も父と籠城した。",["sanada_nobushige","tokugawa_ieyasu"],[11,24]],
+ ["karasawayama","唐沢山城","からさわやまじょう","栃木県","城","val",5,"山上を囲む石垣／自然に守られた城郭","佐野氏の山城。上杉謙信の攻撃を何度も退けたと伝わる、関東屈指の要害。",["uesugi_kenshin"],[12,25]],
+ ["yanagawa","柳川城","やながわじょう","福岡県","城","mil",4,"水辺に築かれた城／堀とともに残る面影","城下に掘割を巡らせた水の城。立花宗茂の居城として知られ、攻めにくい要害だった。",[],[13,20]],
+ ["miki","三木城","みきじょう","兵庫県","城","val",4,"丘に建つ城郭／歴史を伝える曲輪","別所長治の居城。羽柴秀吉の兵糧攻めに2年近く耐えた（三木の干殺し）。",["toyotomi_hideyoshi","kuroda_kanbei"],[14,23]],
+ ["tottori","鳥取城","とっとりじょう","鳥取県","城","val",3,"山に連なる石垣／久松山の城郭","1581年、羽柴秀吉の徹底した兵糧攻め（鳥取の渇え殺し）を受け、城兵の命と引き換えに開城した。",["toyotomi_hideyoshi"],[15,28]],
+ ["takatenjin","高天神城","たかてんじんじょう","静岡県","城","val",3,"険しい尾根の山城／自然の地形を生かした城郭","「高天神を制する者は遠江を制す」と言われた要害。武田と徳川が激しく奪い合った。",["tokugawa_ieyasu"],[16,30]],
+ ["minowa","箕輪城","みのわじょう","群馬県","城","mil",2,"広がる曲輪と空堀／土の城の面影","長野業正が武田信玄の侵攻を何度も退けた西上野の拠点。業正の死後、1566年に落城した。",["takeda_shingen"],[17,26]],
+ ["takamatsu","備中高松城","びっちゅうたかまつじょう","岡山県","城","mil",2,"水に囲まれた平城／平地に広がる城郭","沼地に守られた城。1582年、羽柴秀吉と黒田官兵衛が堤を築いて水攻めにした。本能寺の変の知らせはこの陣中に届いた。",["toyotomi_hideyoshi","kuroda_kanbei"],[18,29]],
+ ["gifu","岐阜城","ぎふじょう","岐阜県","城","pol",7,"山頂にそびえる天守／金華山の城","斎藤道三の稲葉山城を織田信長が攻め取り、「岐阜」と名を改めた。楽市で城下を栄えさせ、天下布武の拠点とした。",["oda_nobunaga"],[19,7]],
+ ["shigisan","信貴山城","しぎさんじょう","奈良県","城","val",1,"山上に広がる城郭／信貴山の山城","松永久秀の居城。1577年、信長に背いた久秀はここで織田の大軍に囲まれ、城とともに果てた。",["matsunaga_hisahide","oda_nobunaga"],[20,27]],
+ ["hiroshima","広島城","ひろしまじょう","広島県","城","pol",7,"水堀に映える黒い天守／街に残る城の姿","元就の孫・毛利輝元が太田川の三角州に築いた城。水運に恵まれ、今の広島の町の始まりとなった。",["mori_motonari"],[21,8]],
+ ["hachioji","八王子城","はちおうじじょう","東京都","城","val",1,"山と谷に広がる城郭／自然に抱かれた山城","氏康の子・北条氏照の山城。1590年の小田原征伐で、主力が留守のなか豊臣方の大軍に攻められ一日で落ちた。",["hojo_ujiyasu","toyotomi_hideyoshi"],[22,22]],
+ ["okayama","岡山城","おかやまじょう","岡山県","城","pol",4,"黒壁と金の飾り／旭川のほとりの名城","宇喜多直家・秀家の親子が整えた城。黒い外観から「烏城」と呼ばれ、城下は街道と水運で栄えた。",[],[23,13]],
+ ["iimori","飯盛城","いいもりじょう","大阪府","城","pol",4,"山の尾根に続く城郭／石垣が残す歴史","三好長慶が本拠とした山城。ここから畿内を治め、長慶に仕えた松永久秀もこの政権で頭角を現した。",["matsunaga_hisahide"],[24,14]],
+ ["hamamatsu","浜松城","はままつじょう","静岡県","城","pol",1,"石垣の上の天守／出世城の面影","徳川家康が29歳から17年間を過ごした城。のちの城主の多くが出世したことから「出世城」と呼ばれる。",["tokugawa_ieyasu"],[25,19]],
+ ["tamonyama","多聞山城","たもんやまじょう","奈良県","城","pol",2,"櫓が連なる城の姿／山に建つ城郭","松永久秀が奈良に築いた城。長屋のような「多聞櫓」の名の由来とされ、宣教師もその美しさを書き残した。",["matsunaga_hisahide"],[26,18]],
+ ["kannonji","観音寺城","かんのんじじょう","滋賀県","城","pol",5,"山に広がる大きな城郭／石垣と曲輪の面影","六角氏の大きな山城。城下で楽市が開かれたが、1568年に信長が上洛するとほとんど戦わずに捨てられた。",["oda_nobunaga"],[27,12]],
+ ["kiyosu","清洲城","きよすじょう","愛知県","城","pol",8,"白壁の天守と赤い橋／歴史を見守る城","織田信長が桶狭間の戦いに出陣した城。尾張の交通と商いの中心で、信長の死後には清洲会議が開かれた。",["oda_nobunaga","toyotomi_hideyoshi"],[28,6]],
+ ["azuchi","安土城","あづちじょう","滋賀県","城","pol",8,"石垣の上の華やかな天主／安土山にそびえる天主","織田信長が琵琶湖のほとりに築いた城。豪華な天主と楽市楽座の城下町で知られたが、本能寺の変の後に焼失した。",["oda_nobunaga","akechi_mitsuhide"],[29,5]],
+ ["ichijodani","一乗谷城","いちじょうだにじょう","福井県","城","pol",9,"谷あいに広がる城と町／山に守られた城郭","朝倉氏の本拠。谷あいに京風の城下町が栄えたが、1573年に信長に攻められ焼失した。",["oda_nobunaga"],[30,4]]
+];
+const RW={okayama:["i",1],yanagawa:["w",1],iimori:["i",1],miki:["w",1],tottori:["w",1],takatenjin:["w",1],minowa:["w",2],takamatsu:["w",2],tamonyama:["i",2],hamamatsu:["i",2],shigisan:["w",2],hachioji:["w",2]}; /* 褒美：w=武将札, i=道具札, 枚数 */
+const CRK={odawara:["総構え、謙信・信玄を退ける","関東有数の城下町"],kumamoto:["高石垣と多数の櫓","肥後の政治・経済拠点"],himeji:["複雑な縄張り","山陽道の要衝"],gassantoda:["大内軍を撃退","山陰支配の拠点"],kasugayama:["大規模な山城","港と青苧交易"],edo:["台地と堀を活用","水運と都市開発"],nanao:["謙信の攻撃に長く抵抗","能登畠山文化"],odani:["信長に数年抵抗","北近江の街道沿い"],koriyama:["尼子の大軍を撃退","毛利の本拠"],ueda:["徳川軍を二度撃退","地域規模の城下"],karasawayama:["謙信の攻撃を何度も防ぐ","佐野氏の地域拠点"],yanagawa:["水堀が巡る要害","筑後の穀倉地帯"],miki:["2年近い籠城","播磨東部の拠点"],tottori:["急峻だが兵糧攻めに屈する","因幡の地域拠点"],takatenjin:["険しい要害","軍事拠点の性格が強い"],minowa:["武田の侵攻に抵抗","西上野の拠点"],takamatsu:["沼地が守るが水攻めに弱い","城下は小規模"],gifu:["険しいが落城例あり","楽市で繁栄"],shigisan:["山城だが落城","大和・河内の境"],hiroshima:["川と堀で防御","瀬戸内の水運"],hachioji:["堅固な山城も短期で落城","北条の支城下町"],okayama:["旭川を堀に利用","街道と水運"],iimori:["山の地形を活用","畿内支配の拠点"],hamamatsu:["徳川の対武田拠点","東海道の要地"],tamonyama:["先進的な櫓","奈良を押さえる"],kannonji:["大規模だが信長侵攻時に放棄","楽市と街道"],kiyosu:["平城で地形の守りは弱め","尾張の交通・商業中心"],azuchi:["権威の誇示も重視、短命","楽市楽座と琵琶湖水運"],ichijodani:["本拠放棄で活かせず","京風文化の栄えた城下町"]};
+const WN=Object.fromEntries(W.map(w=>[w[0],w[1].replace(/（.*）/,"")]));
+function pcard(p){
+  const [id,name,kana,pref,kind,mode,pt,cap,hist,yk,rk]=p;const m=MODE[mode];
+  const rks=rk?`<dl class="prk"><div><dt>軍事 <b>${rk[0]}位</b></dt><dd>${CRK[id][0]}</dd></div><div><dt>豊かさ <b>${rk[1]}位</b></dt><dd>${CRK[id][1]}</dd></div></dl>`
+    :`<dl class="prk"><div><dt>ランキング</dt><dd>対象外（${kind==="戦場"?"合戦の地":"大坂城の出城"}）</dd></div></dl>`;
+  return `<button class="card-btn pc" type="button" aria-pressed="false" aria-label="${name}の札。押すと裏返ります">
+  <div class="flip">
+    <div class="face front">
+      <div class="part"><img src="img_place/${id}.webp" alt="${name}のイラスト" loading="lazy" width="800" height="450">
+        <span class="pname">${name}</span><span class="kind${kind==="戦場"?" bf":""}">${kind}</span></div>
+      <div class="pinfo">
+        <p class="pcap">${cap.replace("／","<br>")}</p>
+        <div class="prow"><span class="mode" style="--mc:${m[1]}"><b>${m[0]}</b>で競う</span>
+          <span class="pts">得点<b>${pt}</b></span>
+          ${RW[id]?`<span class="rw">褒美 ${RW[id][0]==="w"?"武将札":"道具札"}${RW[id][1]}枚</span>`:""}<span class="pref">${pref}</span></div>
+      </div>
+    </div>
+    <div class="face back">
+      <h3>${name}<small>${kana}・${pref}</small></h3>
+      <p>${hist}</p>
+      ${rks}
+      <div class="yk">ゆかりの武将：${yk.length?yk.map(i=>`<span>${WN[i]}</span>`).join(""):"この札の武将の中にはなし"}</div>
+    </div>
+  </div></button>`;
+}
+const pgrid=document.getElementById("pgrid"),pchips=document.getElementById("pchips");let pf="すべて";
+const PF={"すべて":()=>true,"統率":p=>p[5]==="mil","政治":p=>p[5]==="pol","武勇":p=>p[5]==="val","戦場":p=>p[4]==="戦場","褒美付き":p=>!!RW[p[0]]};
+function prender(){pgrid.innerHTML=PL.filter(PF[pf]).map(pcard).join("")}
+Object.keys(PF).forEach(k=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=`${k} ${PL.filter(PF[k]).length}`;
+  b.setAttribute("aria-pressed",k===pf?"true":"false");
+  b.onclick=()=>{pf=k;pchips.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));prender()};pchips.appendChild(b)});
+pgrid.addEventListener("click",e=>{const b=e.target.closest(".card-btn");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true")});
+prender();
+</script>

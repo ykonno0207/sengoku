@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}</style>
+<title>戦国陣取り</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: 藍の陣幕を盤にして、上段＝相手の伏せ札、中段＝場所札3枚、下段＝自分の伏せ札、最下段＝手札。単一の暗い盤面で統一。 */
+:root{
+  --field:#1c2232;   /* 藍の陣幕 */
+  --field-2:#262e42;
+  --washi:#f3ead6;   /* 札の和紙 */
+  --ink:#211b14;
+  --text:#ece3cf;
+  --muted:#a39d8e;
+  --gold:#c9a25a;
+  --mil:#c0492f;     /* 統率＝朱 */
+  --pol:#2f7a65;     /* 政治＝緑青 */
+  --val:#6a4c9c;     /* 武勇＝紫 */
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--field);color:var(--text);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  background-image:repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.025) 79px 80px),
+                   radial-gradient(ellipse at 50% 45%,var(--field-2),var(--field) 70%);}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding-block:12px 20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:12px}
+
+/* 上部 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:.12em;margin:0}
+.round{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.round b{color:var(--text);font-family:var(--f-display);font-size:16px}
+.score{display:flex;align-items:center;gap:10px;font-family:var(--f-display)}
+.score .pl{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.score .pl small{font-family:var(--f-body);font-size:11px;color:var(--muted)}
+.score .pl b{font-size:26px;font-variant-numeric:tabular-nums}
+.score .vs{color:var(--muted);font-size:13px}
+.menu-btn{background:transparent;border:1px solid rgba(236,227,207,.3);border-radius:2px;padding:4px 10px;font-size:12px;cursor:pointer}
+
+/* 盤 */
+.board{display:grid;grid-template-columns:auto repeat(3,minmax(0,140px));justify-content:center;gap:8px 10px;align-items:stretch}
+.rowlab{writing-mode:vertical-rl;font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.2em;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;padding:0 2px}
+.slot{position:relative;aspect-ratio:3/4;border:1.5px dashed rgba(236,227,207,.22);border-radius:6px;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:12px;background:rgba(0,0,0,.12)}
+.slot.mine{cursor:pointer}
+.slot.mine.can{border-color:var(--gold);background:rgba(201,162,90,.08)}
+.slot.mine.can::after{content:"ここに置く";font-size:11px;color:var(--gold)}
+.slot.mine.can:has(.wc)::after{content:none}
+.slot .q{font-family:var(--f-display);font-size:26px;opacity:.35}
+
+.loc{position:relative;border-radius:6px;padding:8px 8px 7px;background:var(--washi);color:var(--ink);display:flex;flex-direction:column;gap:2px;
+  border-top:5px solid var(--mc);box-shadow:0 6px 14px -8px rgba(0,0,0,.6);min-width:0}
+.loc.mil{--mc:var(--mil)}.loc.pol{--mc:var(--pol)}.loc.val{--mc:var(--val)}
+.loc .kind{font-size:10.5px;color:#6b6152;letter-spacing:.08em}
+.loc .pimg{display:block;height:auto;flex:0 0 auto;width:calc(100% + 16px);margin:-8px -8px 3px;aspect-ratio:16/9;object-fit:cover;border-radius:2px 2px 0 0;border-bottom:1px solid rgba(0,0,0,.25);max-width:none}
+.loc .nm{font-family:var(--f-display);font-weight:800;font-size:clamp(14px,3.6vw,19px);line-height:1.2;letter-spacing:.04em}
+.loc .row{display:flex;justify-content:space-between;align-items:flex-end;gap:4px;margin-top:2px}
+.loc .mode{font-size:11px;font-weight:700;color:#fff;background:var(--mc);padding:1px 6px;border-radius:2px;white-space:nowrap}
+.loc .pt{font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1}
+.loc .pt small{font-size:11px;font-weight:600;margin-left:1px}
+.loc .res{position:absolute;inset:0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;
+  font-size:clamp(15px,4vw,20px);letter-spacing:.1em;background:rgba(33,27,20,.72);color:var(--washi);animation:pop .35s ease both}
+.loc .rw{align-self:flex-start;font-size:10.5px;font-weight:700;color:#7a5a1c;border:1px solid #b8913f;border-radius:2px;padding:0 5px;margin-top:3px;white-space:nowrap}
+.loc .res small{display:block;font-size:12px;letter-spacing:.04em;margin-top:2px}
+.loc .res{flex-direction:column;text-align:center}
+.loc .res.win{background:color-mix(in srgb,var(--gold) 88%,transparent);color:var(--ink)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+
+/* 武将札（小） */
+.wc{position:relative;width:100%;height:100%;border-radius:6px;background:var(--washi);color:var(--ink);border:2px solid #2b2a3a;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 4px 10px -6px rgba(0,0,0,.7)}
+.wc::after{content:"";position:absolute;inset:2px;border:1px solid #a77d2c;border-radius:4px;opacity:.6;pointer-events:none}
+.art{position:relative;overflow:hidden;background:
+  radial-gradient(ellipse 40% 5% at 55% 94%,rgba(60,40,20,.3),transparent 70%),
+  linear-gradient(transparent 80%,#d3be92 80.5%,#d8c7a0),
+  radial-gradient(circle at 54% 42%,#fbf5e6 0,transparent 62%),
+  linear-gradient(160deg,color-mix(in srgb,var(--rc) 30%,#efe4c9),#efe4c9 58%)}
+.wc .art{flex:1;min-height:0}
+/* 小札も全員同じ縮尺（一番高い絵が枠に収まる倍率） */
+.wc .art img{position:absolute;left:56%;bottom:4%;height:var(--ih);width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(40,25,10,.25))}
+.plate{position:absolute;top:5px;left:5px;z-index:1;background:#f6efdc;color:#1d1a16;border:1.5px solid #2b2a3a;font-family:var(--f-display);font-weight:800;
+  writing-mode:vertical-rl;font-size:clamp(9px,2.4vw,13px);letter-spacing:.04em;padding:3px 1px;line-height:1;white-space:nowrap}
+.region{position:absolute;top:5px;right:5px;z-index:1;font-size:9px;font-weight:700;padding:1px 4px;color:#fff;border-radius:2px;background:var(--rc)}
+.wc .st{display:grid;grid-template-columns:repeat(3,1fr);font-size:10px;font-weight:700;border-top:1px solid #d6c9aa}
+.wc .st span{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:2px 0}
+.wc .st b{font-family:var(--f-display);font-size:clamp(13px,3.4vw,17px);font-variant-numeric:tabular-nums}
+.wc .st .m{color:var(--mil)}.wc .st .p{color:var(--pol);border-left:1px solid #d6c9aa}.wc .st .v{color:var(--val);border-left:1px solid #d6c9aa}
+.slot.mil .wc .st :is(.p,.v),.slot.pol .wc .st :is(.m,.v),.slot.val .wc .st :is(.m,.p){opacity:.35}
+.slot.mil .wc .st .m,.slot.pol .wc .st .p,.slot.val .wc .st .v{background:color-mix(in srgb,currentColor 12%,transparent)}
+.back-card{width:100%;height:100%;border-radius:6px;border:2px solid #2b2a3a;
+  background:repeating-linear-gradient(45deg,#3b2d24 0 6px,#33271f 6px 12px);display:flex;align-items:center;justify-content:center}
+.back-card::before{content:"";width:42%;aspect-ratio:1;border-radius:50%;border:2px solid var(--gold);opacity:.7;
+  background:radial-gradient(circle,transparent 38%,var(--gold) 39% 44%,transparent 45%)}
+.flipin{animation:flipin .45s ease both}
+@keyframes flipin{from{transform:rotateY(90deg)}to{transform:none}}
+.slot.won .wc{outline:3px solid var(--gold);outline-offset:1px}
+.slot.lost .wc{filter:grayscale(.7) brightness(.75)}
+
+/* 手札 */
+.handbar{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px}
+.handbar h2{font-family:var(--f-display);font-size:15px;margin:0;letter-spacing:.1em}
+.handbar span{font-size:12px;color:var(--muted)}
+.hand{display:grid;grid-template-columns:repeat(5,minmax(0,104px));justify-content:center;gap:8px}
+.hand .h{all:unset;display:block;aspect-ratio:3/4.2;cursor:pointer;border-radius:6px;transition:transform .15s ease}
+.hand .h:hover{transform:translateY(-3px)}
+.hand .h:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hand .h[aria-pressed="true"]{transform:translateY(-8px)}
+.hand .h[aria-pressed="true"] .wc{outline:3px solid var(--gold);outline-offset:1px}
+.hand .empty{aspect-ratio:3/4.2;border-radius:6px;border:1px dashed rgba(236,227,207,.15)}
+
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(236,227,207,.12)}
+.msg{font-size:13px;color:var(--text);min-width:0;flex:1}
+.go{background:var(--gold);color:var(--ink);border:none;border-radius:3px;padding:10px 22px;font-weight:700;font-size:15px;cursor:pointer;letter-spacing:.06em}
+.go:disabled{opacity:.4;cursor:default}
+.sub{background:transparent;border:1px solid rgba(236,227,207,.3);border-radius:3px;padding:9px 14px;cursor:pointer}
+
+.ov{align-items:safe center}
+.slot .wc .fin{position:absolute;right:4px;bottom:20px;z-index:2;font-family:var(--f-display);font-weight:800;font-size:18px;line-height:1;background:var(--ink);color:var(--washi);border-radius:3px;padding:3px 6px}
+.itm{position:absolute;left:0;right:0;bottom:0;z-index:1;background:#2b2a3a;color:#f3ead6;font-size:clamp(9px,2.4vw,11px);font-weight:700;text-align:center;padding:2px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.itm.void{text-decoration:line-through;opacity:.7}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.it{display:flex;gap:9px;align-items:center;text-align:left;background:var(--washi);color:var(--ink);border:2px solid #2b2a3a;border-radius:6px;padding:7px 9px;cursor:pointer;min-width:0}
+.it:disabled{cursor:default}.it[aria-pressed="true"]{outline:3px solid var(--gold);outline-offset:1px}
+.it i{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #a77d2c;display:grid;place-items:center;font:800 18px/1 var(--f-display);color:#8a3020}
+.it span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;min-width:0}.it b{font-family:var(--f-display);font-size:13px}.it small{font-size:10px;color:#6b6152}.it em{font-style:normal;font-size:11.5px;width:100%;line-height:1.35}
+.it.hid{background:#3b2d24;color:var(--gold);justify-content:center;cursor:default}
+.none{font-size:12px;color:var(--muted)}
+.log{display:flex;flex-direction:column;gap:6px;font-size:12.5px;border-top:1px solid rgba(236,227,207,.12);padding-top:8px}
+.log b{font-family:var(--f-display);color:var(--gold)}.log ul{margin:0;padding-left:1.3em;color:var(--text)}.log span{color:var(--muted)}
+.alist{margin:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px}.alist div{display:grid;grid-template-columns:9em 1fr;gap:8px}.alist dt{font-family:var(--f-display);font-weight:600}.alist dt small{display:block;color:var(--gold);font-size:11px}.alist dd{margin:0;color:var(--muted)}
+/* 札の拡大 */
+#zoom{z-index:30;cursor:pointer;align-items:safe center}
+.zbox{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;max-width:780px;width:100%}
+.zcard{width:386px;max-width:100%;border:3px solid #0f0e14;border-radius:10px;overflow:hidden;background:var(--washi);color:var(--ink)}
+.zcard .art{aspect-ratio:380/540}
+.zcard .art img{position:absolute;left:50%;bottom:8%;width:var(--iw);height:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 3px 3px rgba(40,25,10,.25))}
+.zcard .plate{top:10px;left:10px;font-size:19px;padding:8px 4px;letter-spacing:.12em}
+.zcard .region{top:10px;right:10px;font-size:11px;padding:3px 7px}
+.zcard .alias{position:absolute;inset:auto 0 0;padding:22px 12px 8px;font-family:var(--f-display);font-weight:600;font-size:15px;color:#fff;background:linear-gradient(transparent,rgba(20,14,8,.78))}
+.zinfo{padding:9px 13px 12px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#5b4f40}
+.zinfo>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.zinfo b{font-family:var(--f-display);font-size:16px;color:var(--ink);min-width:1.4em;text-align:right}
+.pips{display:flex;gap:3px;flex:1}
+.pips i{flex:1;max-width:20px;height:11px;border:1.5px solid #5b4f40;transform:skewX(-12deg)}
+.pips i:nth-child(5){margin-right:4px}.pips i.on{background:var(--ink)}.pips i.max{background:#b13a26;border-color:#b13a26}
+.ztext{flex:1 1 280px;max-width:386px;min-width:0;display:flex;flex-direction:column;gap:12px;align-self:center}
+.ztext p{margin:0}.ztext h3{font-family:var(--f-display);margin:0;font-size:15px;color:var(--gold)}
+.ztext .menu-btn{align-self:flex-start;padding:8px 18px}
+/* 重ね画面 */
+.ov{position:fixed;inset:0;z-index:20;background:#0e111a;display:flex;align-items:center;justify-content:center;
+  padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.panel{max-width:480px;width:100%;display:flex;flex-direction:column;gap:16px;text-align:left}
+.panel h2{font-family:var(--f-display);font-weight:800;font-size:28px;letter-spacing:.12em;margin:0;text-wrap:balance}
+.panel p{margin:0;color:var(--muted)}
+.panel .choices{display:flex;flex-direction:column;gap:10px}
+.panel .choices button{text-align:left;padding:14px 16px;border:1px solid rgba(236,227,207,.25);background:rgba(255,255,255,.03);border-radius:4px;cursor:pointer}
+.panel .choices button:hover{border-color:var(--gold)}
+.panel .choices b{display:block;font-size:16px;font-family:var(--f-display)}
+.panel .choices span{font-size:12px;color:var(--muted)}
+.rules{font-size:12.5px;color:var(--muted);line-height:1.7;margin:0;padding-left:1.2em}
+.rules li::marker{color:var(--gold)}
+.final{display:flex;gap:24px;font-family:var(--f-display)}
+.final div{display:flex;flex-direction:column}
+.final small{font-family:var(--f-body);font-size:12px;color:var(--muted)}
+.final b{font-size:40px;line-height:1.1}
+.wonlist{font-size:12px;color:var(--muted)}
+
+@media (max-width:480px){.msg{flex-basis:100%}.wc .region{display:none}.board{gap:6px}.hand{gap:5px}.title{font-size:18px}.loc{padding:6px 6px 5px}.loc .pimg{width:calc(100% + 12px);margin:-6px -6px 3px}.loc .pt{font-size:17px}}
+
+/* ===== 合戦の演出（公開時に場所ごとに表示） ===== */
+.bt{position:fixed;inset:0;z-index:25;background:rgba(9,11,18,.975);display:flex;align-items:safe center;justify-content:center;overflow:auto;
+  padding:16px max(12px,env(safe-area-inset-right,0px)) 16px max(12px,env(safe-area-inset-left,0px))}
+.btbox{width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px}
+.bthead{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:16/6;border:2px solid var(--mc);background:#223}
+.bthead img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.bthead::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(10,10,16,.85))}
+.bthead .tx{position:absolute;left:12px;right:12px;bottom:8px;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bthead .nm{font-family:var(--f-display);font-weight:800;font-size:clamp(22px,6vw,30px);letter-spacing:.08em;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.bthead .nm small{display:block;font-family:var(--f-body);font-weight:500;font-size:11px;letter-spacing:.1em;color:#d9cfb8}
+.bthead .tg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bthead .tg span{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25)}
+.bthead .tg .md{background:var(--mc);border-color:var(--mc)}
+.bthead .step{position:absolute;top:8px;right:10px;z-index:1;font-size:11px;letter-spacing:.1em;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:2px}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.side{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(236,227,207,.12);transition:background .3s,border-color .3s,opacity .3s,filter .3s;min-width:0}
+.side.r{flex-direction:row-reverse;text-align:right}
+.side .cd{flex:0 0 auto;width:clamp(64px,19vw,96px);aspect-ratio:3/4}
+.side .none{display:grid;place-items:center;border:1.5px dashed rgba(236,227,207,.25);border-radius:6px;color:var(--muted);font-size:12px;height:100%}
+.side .vb{display:flex;flex-direction:column;min-width:0;position:relative}
+.side .who{font-size:11px;color:var(--muted);letter-spacing:.06em}
+.side .num{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,10vw,46px);line-height:1;font-variant-numeric:tabular-nums}
+.side .bs{font-size:10.5px;color:var(--muted)}
+.side .dl{position:absolute;top:-6px;right:-4px;font-family:var(--f-display);font-weight:800;font-size:20px;pointer-events:none;animation:dl 1s ease-out both}
+.side.r .dl{right:auto;left:-4px}
+.side .dl.up{color:#f0c25a}.side .dl.dn{color:#ff7a66}
+@keyframes dl{from{transform:translateY(8px);opacity:0}25%{opacity:1}to{transform:translateY(-18px);opacity:0}}
+.side.buff{border-color:#f0c25a;background:rgba(240,194,90,.12)}
+.side.hit{border-color:#ff7a66;background:rgba(255,122,102,.12);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.side.win{border-color:var(--gold);background:rgba(201,162,90,.2);box-shadow:0 0 0 2px var(--gold),0 0 24px -4px var(--gold)}
+.side.lose{opacity:.55;filter:grayscale(.6)}
+.num.pop{animation:pop .35s ease}
+.duelvs{font-family:var(--f-display);font-weight:800;color:var(--gold);font-size:18px}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-height:40px}
+.feed li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:7px 10px;border-radius:6px;background:rgba(255,255,255,.05);border-left:4px solid var(--sc,#888);animation:fin .4s ease both}
+.feed li.s1{border-left:none;border-right:4px solid var(--sc,#888)}
+@keyframes fin{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.feed .tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:2px;background:#3b3550;color:#e6dcff;white-space:nowrap}
+.feed .tag.ab{background:#7a2a1c;color:#ffe3d6}.feed .tag.it{background:#2b4a3e;color:#d8f5e6}
+.feed .t{min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.feed .t b{font-family:var(--f-display);font-size:15px}.feed .t b small{font-family:var(--f-body);font-weight:500;font-size:11px;color:var(--muted);margin-left:6px}
+.feed .t span{font-size:11.5px;color:var(--muted)}
+.feed .ef{font-family:var(--f-display);font-weight:800;font-size:16px;white-space:nowrap}
+.feed .ef.up{color:#f0c25a}.feed .ef.dn{color:#ff7a66}.feed .ef.nt{color:var(--text)}
+.feed li.plain{display:block;text-align:center;color:var(--muted);font-size:12.5px;border:none}
+.verdict{text-align:center;padding:12px;border-radius:8px;background:rgba(255,255,255,.05);font-family:var(--f-display);animation:pop .45s ease both}
+.verdict b{display:block;font-size:clamp(22px,6.4vw,30px);letter-spacing:.12em;font-weight:800}
+.verdict.won{background:color-mix(in srgb,var(--gold) 85%,transparent);color:var(--ink)}
+.verdict span{display:block;font-family:var(--f-body);font-size:12.5px;margin-top:2px}
+.btnav{display:flex;justify-content:space-between;gap:8px}
+.btnav .go{min-width:9em}
+@media (prefers-reduced-motion:reduce){.feed li,.verdict,.side .dl,.side.hit,.num.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.flipin,.loc .res{animation:none}.hand .h{transition:none}}
+</style>
+
+<div class="bt" id="bt" hidden role="dialog" aria-modal="true" aria-label="合戦の結果"><div class="btbox" id="btbox"></div></div>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 class="title">戦国陣取り</h1>
+      <div class="round" id="round"></div>
+    </div>
+    <div class="score" id="score"></div>
+    <button class="menu-btn" id="menuBtn" type="button">はじめから</button>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="handbar"><h2 id="handTitle">手札</h2><span id="deckInfo"></span></div>
+  <div class="hand" id="hand"></div>
+
+  <div class="handbar"><h2 id="itemTitle">道具</h2><span id="itemInfo"></span></div>
+  <div class="items" id="items"></div>
+  <div class="log" id="log" hidden></div>
+
+  <div class="actions">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div style="display:flex;gap:8px">
+      <button class="sub" id="zoomBtn" type="button" hidden>札を見る</button>
+      <button class="sub" id="clearBtn" type="button">配置を戻す</button>
+      <button class="go" id="goBtn" type="button">配置完了</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="zoom" role="dialog" aria-label="武将札の詳細" hidden></div>
+<div class="ov" id="ov"><div class="panel" id="panel"></div></div>
+
+<script>
+/* ===== データ ===== */
+/* 統率＝最大で率いた兵数、政治＝戦国ランキングの順位、による10段階（カードと同じ値） */
+/* 武勇：カードと同じ値 */
+const VAL={"honda_tadakatsu":10,"sanada_nobushige":10,"shimazu_yoshihiro":9,"uesugi_kenshin":9,"satake_yoshishige":8,"date_masamune":8,"takeda_shingen":7,"hojo_ujiyasu":7,"tokugawa_ieyasu":6,"mogami_yoshiaki":6,"oda_nobunaga":7,"akechi_mitsuhide":5,"mori_motonari":4,"kuroda_kanbei":4,"matsunaga_hisahide":3,"toyotomi_hideyoshi":2,"imagawa_yoshimoto":2,"ishida_mitsunari":1};
+const WARLORDS=[
+ ["date_masamune","伊達政宗","東北",5,8],["mogami_yoshiaki","最上義光","東北",3,7],["satake_yoshishige","佐竹義重","関東",7,4],
+ ["hojo_ujiyasu","北条氏康","関東",5,9],["takeda_shingen","武田信玄","甲信越",6,9],["uesugi_kenshin","上杉謙信","甲信越",9,6],
+ ["oda_nobunaga","織田信長","東海",8,10],["toyotomi_hideyoshi","豊臣秀吉","東海",10,10],["tokugawa_ieyasu","徳川家康","東海",10,10],
+ ["imagawa_yoshimoto","今川義元","東海",6,8],["honda_tadakatsu","本多忠勝","東海",1,1],["sanada_nobushige","真田信繁","甲信越",2,1],
+ ["kuroda_kanbei","黒田官兵衛","近畿",3,3],["matsunaga_hisahide","松永久秀","近畿",3,1],["ishida_mitsunari","石田三成","近畿",5,7],
+ ["mori_motonari","毛利元就","中国",7,9],["akechi_mitsuhide","明智光秀","近畿",4,6],["shimazu_yoshihiro","島津義弘","九州",4,2]
+].map(([id,name,region,mil,pol])=>({id,name,region,mil,pol,val:VAL[id]}));
+const W=Object.fromEntries(WARLORDS.map(w=>[w.id,w]));
+const RC={"東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","九州":"#3f4d6b"};
+
+/* 場所札：戦場は統率、城下の栄えた城は政治、奮戦で知られる場所は武勇で競う（試作用の仮データ） */
+/* 城・戦場札（「日本の名城30選 かわいいイラスト集」より。カードページと同じ内容） */
+const PLACES=[
+ {id:"sanadamaru",name:"真田丸",kind:"城",mode:"val",pt:9,pref:"大阪府"},
+ {id:"sekigahara",name:"関ヶ原",kind:"戦場",mode:"mil",pt:10,pref:"岐阜県"},
+ {id:"mikatagahara",name:"三方ヶ原",kind:"戦場",mode:"mil",pt:6,pref:"静岡県"},
+ {id:"odawara",name:"小田原城",kind:"城",mode:"mil",pt:10,pref:"神奈川県"},
+ {id:"kumamoto",name:"熊本城",kind:"城",mode:"mil",pt:10,pref:"熊本県"},
+ {id:"himeji",name:"姫路城",kind:"城",mode:"mil",pt:9,pref:"兵庫県"},
+ {id:"gassantoda",name:"月山富田城",kind:"城",mode:"val",pt:8,pref:"島根県"},
+ {id:"kasugayama",name:"春日山城",kind:"城",mode:"mil",pt:8,pref:"新潟県"},
+ {id:"edo",name:"江戸城",kind:"城",mode:"pol",pt:10,pref:"東京都"},
+ {id:"nanao",name:"七尾城",kind:"城",mode:"mil",pt:7,pref:"石川県"},
+ {id:"odani",name:"小谷城",kind:"城",mode:"mil",pt:6,pref:"滋賀県"},
+ {id:"koriyama",name:"吉田郡山城",kind:"城",mode:"val",pt:5,pref:"広島県"},
+ {id:"ueda",name:"上田城",kind:"城",mode:"val",pt:5,pref:"長野県"},
+ {id:"karasawayama",name:"唐沢山城",kind:"城",mode:"val",pt:5,pref:"栃木県"},
+ {id:"yanagawa",name:"柳川城",kind:"城",mode:"mil",pt:4,pref:"福岡県",rw:["w",1]},
+ {id:"miki",name:"三木城",kind:"城",mode:"val",pt:4,pref:"兵庫県",rw:["w",1]},
+ {id:"tottori",name:"鳥取城",kind:"城",mode:"val",pt:3,pref:"鳥取県",rw:["w",1]},
+ {id:"takatenjin",name:"高天神城",kind:"城",mode:"val",pt:3,pref:"静岡県",rw:["w",1]},
+ {id:"minowa",name:"箕輪城",kind:"城",mode:"mil",pt:2,pref:"群馬県",rw:["w",2]},
+ {id:"takamatsu",name:"備中高松城",kind:"城",mode:"mil",pt:2,pref:"岡山県",rw:["w",2]},
+ {id:"gifu",name:"岐阜城",kind:"城",mode:"pol",pt:7,pref:"岐阜県"},
+ {id:"shigisan",name:"信貴山城",kind:"城",mode:"val",pt:1,pref:"奈良県",rw:["w",2]},
+ {id:"hiroshima",name:"広島城",kind:"城",mode:"pol",pt:7,pref:"広島県"},
+ {id:"hachioji",name:"八王子城",kind:"城",mode:"val",pt:1,pref:"東京都",rw:["w",2]},
+ {id:"okayama",name:"岡山城",kind:"城",mode:"pol",pt:4,pref:"岡山県",rw:["i",1]},
+ {id:"iimori",name:"飯盛城",kind:"城",mode:"pol",pt:4,pref:"大阪府",rw:["i",1]},
+ {id:"hamamatsu",name:"浜松城",kind:"城",mode:"pol",pt:1,pref:"静岡県",rw:["i",2]},
+ {id:"tamonyama",name:"多聞山城",kind:"城",mode:"pol",pt:2,pref:"奈良県",rw:["i",2]},
+ {id:"kannonji",name:"観音寺城",kind:"城",mode:"pol",pt:5,pref:"滋賀県"},
+ {id:"kiyosu",name:"清洲城",kind:"城",mode:"pol",pt:8,pref:"愛知県"},
+ {id:"azuchi",name:"安土城",kind:"城",mode:"pol",pt:8,pref:"滋賀県"},
+ {id:"ichijodani",name:"一乗谷城",kind:"城",mode:"pol",pt:9,pref:"福井県"}
+];
+/* 札の詳細（カードページと同じ内容） */
+const DETAIL={date_masamune:{"kana":"だて まさむね","b":1567,"d":1636,"alias":"独眼竜","bio":"幼くして右目を失いながら、二十代で奥州南部をほぼ手中に収めた。豊臣・徳川の世を巧みに渡り、仙台藩六十二万石の礎を築く。慶長遣欧使節を送るなど海外にも目を向けた。","size":[248,374],"why":["約2.3万・摺上原の戦い（1589）","30人中9位。仙台の町づくり、新田開発","人取橋で約7千を率いて約3万の連合軍と戦い、自らも矢玉を受けたと伝わる"]},
+ mogami_yoshiaki:{"kana":"もがみ よしあき","b":1546,"d":1614,"alias":"羽州の狐","bio":"謀略と武勇で出羽の国人衆をまとめ、最上家の最盛期を築いた。慶長出羽合戦では上杉の大軍を退け、山形五十七万石の大大名となる。伊達政宗の伯父にあたる。","size":[230,385],"why":["約7千・長谷堂城の戦い（1600）","30人中12位。城下町と舟運の整備","怪力の逸話が残る（伝承）。長谷堂の追撃で先頭に立ち、兜に銃弾を受けたと伝わる"]},
+ satake_yoshishige:{"kana":"さたけ よししげ","b":1547,"d":1612,"alias":"鬼義重・坂東太郎","bio":"常陸を拠点に北条・伊達と渡り合った北関東の雄。七人を一度に斬ったとの逸話から「鬼義重」と恐れられた。常陸統一を進め、佐竹家の全盛期を築く。","size":[190,437],"why":["約3万・人取橋の戦い（1585）。連合軍の総数","30人中21位。常陸支配を強化","「鬼義重」の異名。一度に七人を斬ったと伝わる（伝承）"]},
+ hojo_ujiyasu:{"kana":"ほうじょう うじやす","b":1515,"d":1571,"alias":"相模の獅子","bio":"後北条氏三代目。河越夜戦で数に勝る連合軍を破り、関東の覇権を確立した。検地や税制の整備にも力を注ぎ、民政に優れた名君と評される。","size":[231,348],"why":["約2万・第二次国府台合戦（1564）","30人中4位。検地、税制改革","河越夜戦で約8千で大軍を破ったとされる。体の向こう傷が「氏康傷」と伝わる（伝承）"]},
+ takeda_shingen:{"kana":"たけだ しんげん","b":1521,"d":1573,"alias":"甲斐の虎","bio":"甲斐から信濃・駿河へと版図を広げた戦国最強の呼び声高い名将。上杉謙信と川中島で五度にわたり争う。信玄堤に代表される治水や分国法など、内政でも名を残す。","size":[262,376],"why":["約2.5〜3万・西上作戦（1572）。援軍を含む","30人中6位。分国法、治水","川中島で本陣に迫られても退かなかったと伝わる（伝承）。本人の武功より采配の将"]},
+ uesugi_kenshin:{"kana":"うえすぎ けんしん","b":1530,"d":1578,"alias":"越後の龍・軍神","bio":"毘沙門天を篤く信仰し、義のために戦った越後の名将。関東管領として幾度も関東へ出兵し、川中島では武田信玄と激闘を繰り広げた。生涯の戦績は圧倒的とされる。","size":[217,352],"why":["約10万・小田原城攻め（1561）。連合軍の総数で、誇張とする説も強い","30人中15位。交易は振興したが家臣の離反も","自ら前線に立つ将として知られ、川中島で信玄に斬り込んだと伝わる（伝承）"]},
+ sanada_nobushige:{"kana":"さなだ のぶしげ","b":1567,"d":1615,"alias":"日本一の兵","bio":"昌幸の次男。大坂冬の陣で出城「真田丸」を築いて徳川勢を撃退し、夏の陣では家康本陣に迫る突撃を見せた。敵方からも「日本一の兵」と讃えられる。","size":[244,450],"why":["約5〜6千・大坂冬の陣の真田丸（1614）","30人中30位。統治実績が乏しい","真田丸で徳川方を撃退。夏の陣では家康本陣に突入し、島津家側の記録で「日本一の兵」"]},
+ oda_nobunaga:{"kana":"おだ のぶなが","b":1534,"d":1582,"alias":"第六天魔王","bio":"桶狭間で今川義元を討ち、天下布武を掲げて畿内を制圧。楽市楽座や鉄砲の大量運用など新しい手法で時代を動かした。天下統一を目前に本能寺に斃れる。","size":[166,365],"why":["約7〜8万・長島一向一揆攻め（1574）","30人中3位。楽市楽座、関所撤廃","桶狭間で寡兵勝利。天王寺では約3千で約1万5千に突入し足を負傷。以後は指揮が中心"]},
+ toyotomi_hideyoshi:{"kana":"とよとみ ひでよし","b":1537,"d":1598,"alias":"天下人・人たらし","bio":"足軽から身を起こし、信長亡き後に天下統一を成し遂げた。太閤検地や刀狩で近世社会の土台を作る。人の心をつかむ才に長け、墨俣一夜城などの逸話を残す。","size":[186,390],"why":["約21〜22万・小田原征伐（1590）","30人中2位。太閤検地、刀狩","金ヶ崎の退き口で殿を務めた。本領は調略と兵站で、個人の武勇の話は少ない"]},
+ tokugawa_ieyasu:{"kana":"とくがわ いえやす","b":1543,"d":1616,"alias":"天下泰平の礎","bio":"幼少期を人質として過ごし、忍耐の末に関ヶ原で勝利を収めた。江戸に幕府を開き、二百六十年続く泰平の世を築く。慎重さと粘り強さの武将。","size":[208,350],"why":["約20万・大坂冬の陣（1614）","30人中1位。長期政権の江戸幕府を樹立","「海道一の弓取り」と称される。三方ヶ原では劣勢を承知で出撃したが大敗"]},
+ imagawa_yoshimoto:{"kana":"いまがわ よしもと","b":1519,"d":1560,"alias":"海道一の弓取り","bio":"駿河・遠江・三河を治めた東海の大大名。分国法「今川仮名目録」を追加するなど領国経営に優れた。上洛の途上、桶狭間で織田信長の奇襲を受け討たれる。","size":[160,388],"why":["約2.5万・桶狭間の戦い（1560）。諸説あり","30人中8位。分国法の追加、検地","桶狭間で討たれる際、敵の指を食いちぎったと伝わる（伝承）。武功の話は少ない"]},
+ honda_tadakatsu:{"kana":"ほんだ ただかつ","b":1548,"d":1610,"alias":"家康に過ぎたる者","bio":"徳川四天王の一人。名槍「蜻蛉切」を手に、生涯五十余度の合戦で傷一つ負わなかったと伝わる。敵将からも「家康に過ぎたるもの」と称えられた。","size":[215,472],"why":["約500・関ヶ原の戦い（1600）。主力は子の忠政が別に率いた","30人中29位。桑名の整備が中心","57回の合戦で無傷と伝わる（伝承）。一言坂で殿を務め、小牧・長久手では約500で秀吉の大軍に対峙"]},
+ akechi_mitsuhide:{"kana":"あけち みつひで","b":1528,"d":1582,"alias":"惟任日向守","bio":"教養豊かな文武両道の将として信長に重用され、丹波を平定し坂本城を築いた。天正十年、本能寺で主君を討つが、山崎の戦いで秀吉に敗れる。","size":[204,370],"why":["約1.3〜1.6万・本能寺の変と山崎の戦い（1582）","30人中13位。丹波・坂本を統治","鉄砲の名手と伝わる（伝承）。個人の武功より、丹波平定などの用兵が評価の中心"]},
+ ishida_mitsunari:{"kana":"いしだ みつなり","b":1560,"d":1600,"alias":"豊臣家五奉行","bio":"秀吉の側近として検地や兵站を担った能吏。秀吉の死後、豊臣家を守るため西軍を率いて関ヶ原で家康と戦うが敗れた。「三献茶」の逸話で知られる。","size":[170,370],"why":["約2.3万・忍城攻め（1590）。関ヶ原の西軍は含めない","30人中11位。検地や兵站を担当","忍城攻めで苦戦。関ヶ原の奮戦は島左近ら家臣の働きが大きい"]},
+ kuroda_kanbei:{"kana":"くろだ かんべえ","b":1546,"d":1604,"alias":"天下の軍師","bio":"秀吉の軍師として中国攻めや備中高松城の水攻めを献策した。有岡城に一年幽閉されても節を曲げなかった。出家後は如水と号し、福岡藩黒田家の礎を築く。","size":[188,322],"why":["約9千〜1万・石垣原の戦い（1600）","30人中23位。調整役の功は大、領国経営の期間は短め","英賀で約500の兵で毛利方約5千を退けたとされる。本領は軍略"]},
+ matsunaga_hisahide:{"kana":"まつなが ひさひで","b":1508,"d":1577,"alias":"梟雄","bio":"三好長慶に仕えて頭角を現し、大和を支配した。信長に仕えては背くを繰り返し、最期は名物茶釜「平蜘蛛」とともに信貴山城で果てたと伝わる。","size":[163,364],"why":["約8千・信貴山城の籠城（1577）。記録が少なく不確か","30人中28位。実務力はあるが政権は不安定","東大寺大仏殿の戦いで三好三人衆を破る。個人の武功の話は少ない"]},
+ mori_motonari:{"kana":"もうり もとなり","b":1497,"d":1571,"alias":"謀神","bio":"安芸の小領主から出発し、厳島の戦いで陶晴賢を破って中国地方の覇者となった。三人の息子に結束を説いた「三本の矢」の教えで名高い。","size":[256,386],"why":["約3〜3.5万・第二次月山富田城の戦い","30人中5位。一族で支える体制を構築","初陣の有田中井手で寡兵勝利。以後は謀略と采配が中心"]},
+ shimazu_yoshihiro:{"kana":"しまづ よしひろ","b":1535,"d":1619,"alias":"鬼島津","bio":"兄・義久を支え、九州制覇の戦いで先陣を担った猛将。朝鮮の泗川で大軍を破り、関ヶ原では敵中突破の退却「島津の退き口」で生還した。","size":[326,335],"why":["約1万・慶長の役（1597〜98）","30人中27位。統治は兄・義久の役割が大","木崎原で約300の兵で伊東軍約3千を破る。関ヶ原では敵中を突破して退却"]}};
+const P=Object.fromEntries(PLACES.map(p=>[p.id,p]));
+const MODE={mil:"統率",pol:"政治",val:"武勇"};
+const ROUNDS=3, HAND=5;
+
+/* ===== 固有能力と道具（カードページと共通のデータ） ===== */
+const ABIL={
+ akechi_mitsuhide:["本能寺の変","相手が織田信長なら必ず勝つ"],
+ oda_nobunaga:["桶狭間の奇襲","相手が今川義元なら必ず勝つ"],
+ sanada_nobushige:["家康本陣突撃","相手が徳川家康なら必ず勝つ"],
+ toyotomi_hideyoshi:["人たらし","相手の固有能力を無効にする"],
+ tokugawa_ieyasu:["天下泰平","引き分けになるとき勝つ"],
+ imagawa_yoshimoto:["海道一の弓取り","別の場所に東海の味方がいれば自分の値+2"],
+ takeda_shingen:["風林火山","戦場なら自分の値+2"],
+ uesugi_kenshin:["毘沙門天の加護","相手の道具を無効にする"],
+ date_masamune:["独眼竜の意地","相手の総合が自分より高ければ自分の値+2"],
+ mogami_yoshiaki:["羽州の狐","相手の値-2"],
+ satake_yoshishige:["鬼義重","武勇で競う場所なら自分の値+2"],
+ hojo_ujiyasu:["相模の獅子","城なら自分の値+2"],
+ honda_tadakatsu:["無傷の勇将","負けても捨て札にならず手札に戻る"],
+ kuroda_kanbei:["水攻め","城なら相手の値を半分にする（端数切り捨て）"],
+ matsunaga_hisahide:["平蜘蛛の道連れ","負けるとき引き分けにする"],
+ ishida_mitsunari:["三献茶","別の場所の味方全員の値+1"],
+ mori_motonari:["三本の矢","3か所すべてに味方がいれば味方全員の値+1"],
+ shimazu_yoshihiro:["島津の退き口","負けたとき相手が得る点を3減らす"]
+};
+const ITEMS=[
+ {id:"nihongo",name:"名槍・日本号",g:"槍",type:"武器",desc:"武勇で競う場所なら値+3"},
+ {id:"tanegashima",name:"種子島",g:"銃",type:"武器",desc:"戦場なら値+2"},
+ {id:"ozutsu",name:"大筒・国崩し",g:"砲",type:"武器",desc:"城なら値+3"},
+ {id:"masamune",name:"名刀・正宗",g:"刀",type:"武器",desc:"どこでも値+1"},
+ {id:"gunbai",name:"軍配",g:"采",type:"道具",desc:"統率で競う場所なら値+3"},
+ {id:"chaki",name:"名物茶器",g:"茶",type:"道具",desc:"政治で競う場所なら値+3"},
+ {id:"gusoku",name:"当世具足",g:"鎧",type:"道具",desc:"相手の効果で値が下がらない"},
+ {id:"shinobi",name:"忍び",g:"忍",type:"計略",desc:"相手の道具を無効にする"},
+ {id:"missho",name:"内応の密書",g:"密",type:"計略",desc:"相手の固有能力を無効にする"},
+ {id:"hyoro",name:"兵糧攻め",g:"糧",type:"計略",desc:"相手の値-2"},
+ {id:"kage",name:"影武者",g:"影",type:"計略",desc:"負けても武将が手札に戻る"},
+ {id:"hayauma",name:"早馬",g:"馬",type:"計略",desc:"勝てば得る点+3"}
+];
+const IT=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+const START_ITEMS=2;
+const total=id=>W[id].mil+W[id].pol+W[id].val;
+/* 自分側の条件だけで決まる道具の加算 */
+function itemBonus(it,L){return it==="nihongo"&&L.mode==="val"?3:it==="tanegashima"&&L.kind==="戦場"?2:it==="ozutsu"&&L.kind==="城"?3:it==="masamune"?1:it==="gunbai"&&L.mode==="mil"?3:it==="chaki"&&L.mode==="pol"?3:0}
+function selfBonus(id,L){return id==="takeda_shingen"&&L.kind==="戦場"?2:id==="satake_yoshishige"&&L.mode==="val"?2:id==="hojo_ujiyasu"&&L.kind==="城"?2:0}
+const SUREWIN={akechi_mitsuhide:"oda_nobunaga",oda_nobunaga:"imagawa_yoshimoto",sanada_nobushige:"tokugawa_ieyasu"};
+/* 3か所をまとめて判定する。処理順：忍び → 密書 → 秀吉 → 謙信 → 値の加算 → 値の減算 → 勝敗 */
+/* 判定の各段階を「出来事」として記録する（演出と記録に使う）。
+   出来事 k: void=無効化 add=値の増加 down=値の減少 guard=減少を防ぐ sure=必ず勝つ tiewin=引き分けを勝ちに todraw=負けを引き分けに pt=得る点の増減 back=手札に戻る
+   by=効果を出した側, on=効果を受けた側 */
+function resolveAll(locs,pl){
+  const Ls=locs.map(l=>P[l]), ev=locs.map(()=>[]);
+  const c=[0,1].map(s=>locs.map((_,i)=>{const id=pl[s].placed[i]||null;return{id,it:id&&pl[s].items[i]||null,ab:true,iok:true}}));
+  const has=(x,id)=>x.id===id&&x.ab, use=(x,it)=>x.it===it&&x.iok;
+  const A=id=>`${W[id].name}「${ABIL[id][0]}」`;
+  const AB=id=>({src:ABIL[id][0],tag:"固有能力",who:W[id].name,desc:ABIL[id][1]});
+  const IM=it=>({src:IT[it].name,tag:IT[it].type,who:"",desc:IT[it].desc});
+  locs.forEach((_,i)=>{ if(!c[0][i].id||!c[1][i].id)return;
+    const both=(test,fn)=>[0,1].forEach(s=>{const x=c[s][i],o=c[1-s][i];if(test(x))fn(x,o,s)});
+    both(x=>use(x,"shinobi"),(x,o,s)=>{if(o.it){o.iok=false;ev[i].push({k:"void",by:s,on:1-s,...IM("shinobi"),eff:`${IT[o.it].name}を無効`,item:1,text:`忍び：${IT[o.it].name}を無効`})}});
+    both(x=>use(x,"missho"),(x,o,s)=>{o.ab=false;ev[i].push({k:"void",by:s,on:1-s,...IM("missho"),eff:`「${ABIL[o.id][0]}」を無効`,text:`内応の密書：${A(o.id)}を無効`})});
+    both(x=>has(x,"toyotomi_hideyoshi"),(x,o,s)=>{o.ab=false;ev[i].push({k:"void",by:s,on:1-s,...AB(x.id),eff:`「${ABIL[o.id][0]}」を無効`,text:`${A(x.id)}：${A(o.id)}を無効`})});
+    both(x=>has(x,"uesugi_kenshin"),(x,o,s)=>{if(o.it&&o.iok){o.iok=false;ev[i].push({k:"void",by:s,on:1-s,...AB(x.id),eff:`${IT[o.it].name}を無効`,item:1,text:`${A(x.id)}：${IT[o.it].name}を無効`})}});
+  });
+  const base=locs.map((_,i)=>[0,1].map(s=>c[s][i].id?W[c[s][i].id][Ls[i].mode]:null));
+  const val=(s,i)=>{const x=c[s][i], o=c[1-s][i], L=Ls[i]; if(!x.id)return -1;
+    let v=W[x.id][L.mode]; const add=(n,info,lab)=>{if(n){v+=n;ev[i].push({k:"add",by:s,on:s,n,...info,eff:`${n>0?"+":""}${n}`,text:`${lab}：${W[x.id].name}の値${n>0?"+":""}${n}`})}};
+    if(x.ab){add(selfBonus(x.id,L),AB(x.id),A(x.id));
+      if(x.id==="imagawa_yoshimoto"&&c[s].some((y,j)=>j!==i&&y.id&&W[y.id].region==="東海"))add(2,AB(x.id),A(x.id));
+      if(x.id==="date_masamune"&&o.id&&total(o.id)>total(x.id))add(2,AB(x.id),A(x.id));}
+    if(c[s].some((y,j)=>j!==i&&has(y,"ishida_mitsunari")))add(1,AB("ishida_mitsunari"),A("ishida_mitsunari"));
+    if(c[s].every(y=>y.id)&&c[s].some(y=>has(y,"mori_motonari")))add(1,AB("mori_motonari"),A("mori_motonari"));
+    if(x.it&&x.iok)add(itemBonus(x.it,L),IM(x.it),IT[x.it].name);
+    const down=[];
+    if(o.id){ if(has(o,"mogami_yoshiaki"))down.push([-2,AB(o.id),A(o.id)]); if(use(o,"hyoro"))down.push([-2,IM("hyoro"),"兵糧攻め"]); if(has(o,"kuroda_kanbei")&&L.kind==="城")down.push([0,AB(o.id),A(o.id)]); }
+    if(down.length&&use(x,"gusoku"))ev[i].push({k:"guard",by:s,on:s,...IM("gusoku"),eff:"値が下がらない",text:`当世具足：${W[x.id].name}の値は下がらない`});
+    else for(const [n,info,lab] of down){const nv=n?Math.max(0,v+n):Math.floor(v/2); ev[i].push({k:"down",by:1-s,on:s,from:v,to:nv,...info,eff:`${v}→${nv}`,text:`${lab}：${W[x.id].name}の値 ${v}→${nv}`}); v=nv}
+    return v};
+  return locs.map((lid,i)=>{const a=c[0][i],b=c[1][i],L=Ls[i],va=val(0,i),vb=val(1,i),E=ev[i];
+    let w=va===vb?-1:va>vb?0:1;
+    if(a.id&&b.id){
+      const sure=[a,b].findIndex((x,s)=>SUREWIN[x.id]===[b,a][s].id&&x.ab);
+      if(sure>=0){w=sure;E.push({k:"sure",by:sure,on:sure,...AB([a,b][sure].id),eff:"必ず勝つ",text:`${A([a,b][sure].id)}：必ず勝つ`})}
+      if(w===-1){const k=[a,b].findIndex(x=>has(x,"tokugawa_ieyasu"));if(k>=0){w=k;E.push({k:"tiewin",by:k,on:k,...AB([a,b][k].id),eff:"引き分けを勝ちに",text:`${A([a,b][k].id)}：引き分けを勝ちに`})}}
+      if(w>=0&&has([a,b][1-w],"matsunaga_hisahide")){E.push({k:"todraw",by:1-w,on:1-w,...AB("matsunaga_hisahide"),eff:"負けを引き分けに",text:`${A("matsunaga_hisahide")}：引き分けに`});w=-1}
+    }
+    let pt=w<0?0:L.pt; const back=[[],[]];
+    if(w>=0){const win=[a,b][w],los=[a,b][1-w];
+      if(use(win,"hayauma")){pt+=3;E.push({k:"pt",by:w,on:w,n:3,...IM("hayauma"),eff:"得る点+3",text:"早馬：得る点+3"})}
+      if(has(los,"shimazu_yoshihiro")){const np=Math.max(0,pt-3);E.push({k:"pt",by:1-w,on:w,n:np-pt,...AB(los.id),eff:`相手の得る点 ${pt}→${np}`,text:`${A(los.id)}：相手の得る点-3`});pt=np}
+      if(has(los,"honda_tadakatsu")){back[1-w].push(los.id);E.push({k:"back",by:1-w,on:1-w,...AB(los.id),eff:"手札に戻る",text:`${A(los.id)}：手札に戻る`})}
+      else if(use(los,"kage")){back[1-w].push(los.id);E.push({k:"back",by:1-w,on:1-w,...IM("kage"),eff:`${W[los.id].name}が手札に戻る`,text:`影武者：${W[los.id].name}が手札に戻る`})}
+    }
+    const order={void:0,add:1,down:2,guard:2};
+    const steps=E.map((e,j)=>[order[e.k]??3,j,e]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(p=>p[2]);
+    return {w,va,vb,pt,base:base[i],steps,log:steps.map(e=>e.text),back,st:c.map(x=>({ab:x[i].ab,iok:x[i].iok}))};
+  });
+}
+
+/* ===== 状態 ===== */
+let S=null, sel=null, selI=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function newGame(mode){
+  S={ver:3, itemDeck:shuffle(ITEMS.map(x=>x.id)), mode, round:1, phase:"place", cur:0, revealed:false,
+     deck:shuffle(WARLORDS.map(w=>w.id)), placeDeck:shuffle(PLACES.map(p=>p.id)), discard:[],
+     locs:[], results:[],
+     pl:[0,1].map(()=>({hand:[],ihand:[],placed:[null,null,null],items:[null,null,null],won:[]}))};
+  for(let i=0;i<START_ITEMS;i++)S.pl.forEach(p=>p.ihand.push(S.itemDeck.pop()));
+  for(let i=0;i<HAND;i++){S.pl[0].hand.push(S.deck.pop());S.pl[1].hand.push(S.deck.pop())}
+  startRound();
+}
+function startRound(){
+  S.locs=S.placeDeck.splice(0,3); S.results=[]; S.revealed=false; S.cur=0; sel=selI=null;
+  S.pl.forEach(p=>{p.placed=[null,null,null];p.items=[null,null,null]});
+  if(S.mode==="cpu"){S.phase="place"; hideOv();}
+  else {S.phase="handoff"; showHandoff();}
+  render();
+}
+const nameOf=i=>S.mode==="cpu"?(i===0?"あなた":"CPU"):`プレイヤー${i+1}`;
+const score=i=>S.pl[i].won.reduce((a,x)=>a+x.pt,0);
+const stat=(id,mode)=>W[id][mode];
+
+/* ===== CPU ===== */
+function cpuPlace(){
+  const me=S.pl[1], hand=me.hand.slice();
+  const unseen=WARLORDS.map(w=>w.id).filter(id=>!hand.includes(id)&&!S.discard.includes(id));
+  const roundsLeft=ROUNDS-S.round;
+  const pWin=(id,mode,bonus)=>{const v=stat(id,mode)+(bonus||0);const lower=unseen.filter(u=>stat(u,mode)<v).length/unseen.length;return .25+.75*lower};
+  let best=null,bestV=-1e9;
+  (function rec(i,used,assign,val){
+    if(i===3){const v=val+Math.random()*.4;if(v>bestV){bestV=v;best=assign.slice()}return}
+    rec(i+1,used,[...assign,null],val);
+    for(const id of hand){ if(used.has(id))continue;
+      const L=P[S.locs[i]], keep=roundsLeft>0?(W[id].mil+W[id].pol+W[id].val)/30*2.7:0, gift=L.rw&&roundsLeft>0?L.rw[1]*(L.rw[0]==="w"?2.5:1.8):0;
+      rec(i+1,new Set([...used,id]),[...assign,id],val+(L.pt+gift)*pWin(id,L.mode,selfBonus(id,L))-keep);
+    }
+  })(0,new Set(),[],0);
+  me.placed=best; me.hand=hand.filter(id=>!best.includes(id));
+  /* 道具：見込みの上がり幅が大きい組み合わせから付ける */
+  const opts=[];
+  best.forEach((id,i)=>{if(!id)return;const L=P[S.locs[i]],sb=selfBonus(id,L),p0=pWin(id,L.mode,sb);
+    me.ihand.forEach(it=>{const b=itemBonus(it,L);
+      const gain=b?L.pt*(pWin(id,L.mode,sb+b)-p0):it==="hayauma"?p0*3:it==="kage"?(roundsLeft?(1-p0)*1.8:0):it==="hyoro"?L.pt*(pWin(id,L.mode,sb+2)-p0):["shinobi","missho","gusoku"].includes(it)?.15*L.pt:0;
+      opts.push({it,i,gain})})});
+  opts.sort((a,b)=>b.gain-a.gain).forEach(o=>{if(o.gain>(roundsLeft?.9:0)&&!me.items[o.i]&&me.ihand.includes(o.it)){me.items[o.i]=o.it;me.ihand=me.ihand.filter(x=>x!==o.it)}});
+}
+
+/* ===== 進行 ===== */
+function place(slot){
+  if(S.phase!=="place")return;
+  const me=S.pl[S.cur];
+  if(selI){
+    if(!me.placed[slot]){render();$("msg").textContent="道具は武将を置いた場所にだけ付けられます。先に武将を置いてください。";return}
+    if(me.items[slot])me.ihand.push(me.items[slot]);
+    me.items[slot]=selI; me.ihand=me.ihand.filter(x=>x!==selI); selI=null;
+  }else if(sel){
+    if(me.placed[slot])me.hand.push(me.placed[slot]);
+    me.placed[slot]=sel; me.hand=me.hand.filter(id=>id!==sel); sel=null;
+  }else if(me.placed[slot]){me.hand.push(me.placed[slot]); me.placed[slot]=null; takeItem(slot);}
+  render();
+}
+function takeItem(slot){const me=S.pl[S.cur];if(me.items[slot]){me.ihand.push(me.items[slot]);me.items[slot]=null}}
+function confirmPlace(){
+  if(S.phase!=="place")return;
+  if(S.mode==="cpu"){cpuPlace(); reveal();}
+  else if(S.cur===0){S.cur=1; sel=selI=null; S.phase="handoff"; showHandoff();}
+  else reveal();
+}
+function reveal(){
+  S.phase="reveal"; S.cur=0; sel=selI=null;
+  S.results=resolveAll(S.locs,S.pl);
+  S.results.forEach((r,i)=>{if(r.w>=0)S.pl[r.w].won.push({id:S.locs[i],pt:r.pt})});
+  S.pl.forEach((p,s)=>{const back=S.results.flatMap(r=>r.back[s]);p.hand.push(...back);p.placed.forEach(id=>id&&!back.includes(id)&&S.discard.push(id))});
+  /* 褒美：勝った側が武将札（山札、なければ捨て札から）か道具札を引く */
+  S.results.forEach((r,i)=>{const L=P[S.locs[i]];r.gift=0;if(r.w<0||!L.rw)return;const p=S.pl[r.w];
+    for(let k=0;k<L.rw[1];k++){
+      if(L.rw[0]==="w"){let id=S.deck.pop();if(!id&&S.discard.length)id=S.discard.splice(Math.random()*S.discard.length|0,1)[0];if(id){p.hand.push(id);r.gift++}}
+      else{const it=S.itemDeck.pop();if(it){p.ihand.push(it);r.gift++}}}
+    r.log.push(r.gift?`褒美：${nameOf(r.w)}が${L.rw[0]==="w"?"武将札":"道具札"}を${r.gift}枚引く`:"褒美：山札が尽きていて引けない")});
+  render(false); showBattle(0);
+}
+function next(){
+  if(S.round>=ROUNDS){S.phase="end"; showEnd(); render(); return}
+  S.round++;
+  for(let k=0;k<HAND;k++)for(const p of S.pl){ if(p.hand.length<HAND&&S.deck.length)p.hand.push(S.deck.pop()) }
+  S.pl.forEach(p=>{if(S.itemDeck.length)p.ihand.push(S.itemDeck.pop())});
+  startRound();
+}
+
+/* ===== 描画 ===== */
+const $=id=>document.getElementById(id);
+function wc(id,it,info){const w=W[id];return `<div class="wc" data-id="${id}"><div class="art" style="--rc:${RC[w.region]}"><img src="img/${id}.webp" alt="${w.name}" style="--ih:${(DETAIL[id].size[1]/472*94).toFixed(2)}%"><span class="plate">${w.name}</span><span class="region">${w.region}</span>${info?`<span class="fin">${info.v}</span>`:""}${it?`<span class="itm ${info&&!info.iok?"void":""}" data-itm="1">${IT[it].g} ${IT[it].name}</span>`:""}</div>
+  <div class="st"><span class="m">統<b>${w.mil}</b></span><span class="p">政<b>${w.pol}</b></span><span class="v">武<b>${w.val}</b></span></div></div>`}
+function showZoom(id){const w=W[id],d=DETAIL[id],L=["統率","政治","武勇"],v=[w.mil,w.pol,w.val];
+  $("zoom").innerHTML=`<div class="zbox"><div class="zcard" style="--rc:${RC[w.region]}"><div class="art"><img src="img/${id}.webp" alt="${w.name}" style="--iw:${(d.size[0]/3.8).toFixed(3)}%"><span class="plate">${w.name}</span><span class="region">${w.region}</span><span class="alias">${d.alias}</span></div>
+  <div class="zinfo"><div><span>${d.kana}</span><span>${d.b}–${d.d}</span></div>${L.map((l,k)=>`<div><span>${l}</span><span class="pips">${Array.from({length:10},(_,n)=>`<i class="${n<v[k]?(v[k]===10?"on max":"on"):""}"></i>`).join("")}</span><b>${v[k]}</b></div>`).join("")}</div></div>
+  <div class="ztext"><div><h3>固有能力：${ABIL[id][0]}</h3><p>${ABIL[id][1]}</p></div><p>${d.bio}</p>${L.map((l,k)=>`<div><h3>${l} ${v[k]}</h3><p>${d.why[k]}</p></div>`).join("")}<button class="menu-btn" id="zoomClose" type="button">閉じる</button></div></div>`;
+  $("zoom").hidden=false;$("zoomClose").focus()}
+function itemCard(x,attr){const t=IT[x];return `<button class="it" type="button" data-it="${x}" ${attr}><i>${t.g}</i><span><b>${t.name}</b><small>${t.type}</small><em>${t.desc}</em></span></button>`}
+function closeZoom(){$("zoom").hidden=true}
+function render(anim){
+  const placing=S.phase==="place", rev=S.phase==="reveal"||S.phase==="end";
+  const view=placing?S.cur:0, opp=1-view;
+  $("round").innerHTML=`第<b>${S.round}</b>戦 / 全${ROUNDS}戦`;
+  $("score").innerHTML=`<div class="pl"><small>${nameOf(0)}</small><b>${score(0)}</b></div><span class="vs">対</span><div class="pl"><small>${nameOf(1)}</small><b>${score(1)}</b></div>`;
+  let h=`<div class="rowlab">${nameOf(opp)}</div>`;
+  S.locs.forEach((lid,i)=>{const id=S.pl[opp].placed[i], L=P[lid], r=S.results[i];
+    const cls=rev&&r?(r.w===opp?"won":r.w===view?"lost":""):"";
+    h+=`<div class="slot ${L.mode} ${cls}">${rev?(id?`<div class="${anim?"flipin":""}" style="width:100%;height:100%;animation-delay:${i*.35}s">${wc(id,S.pl[opp].items[i],r&&{v:opp?r.vb:r.va,iok:r.st[opp].iok})}</div>`:"なし"):`<span class="q">？</span>`}</div>`});
+  h+=`<div></div>`;
+  S.locs.forEach((lid,i)=>{const L=P[lid], r=S.results[i];
+    let res="";
+    if(rev&&r){res=r.w<0?`<div class="res" style="animation-delay:${.9+i*.35}s">引き分け</div>`:`<div class="res ${r.w===0?"win":""}" style="animation-delay:${.9+i*.35}s">${nameOf(r.w)}<br>${r.pt}点獲得${r.gift?`<small>${L.rw[0]==="w"?"武将札":"道具札"}+${r.gift}</small>`:""}</div>`}
+    h+=`<div class="loc ${L.mode}"><img class="pimg" src="img_place/${L.id}.webp" alt="" width="800" height="450"><span class="kind">${L.kind}・${L.pref}</span><span class="nm">${L.name}</span>
+      <div class="row"><span class="mode">${MODE[L.mode]}で競う</span><span class="pt">${L.pt}<small>点</small></span></div>${L.rw?`<span class="rw">褒美 ${L.rw[0]==="w"?"武将札":"道具札"}${L.rw[1]}</span>`:""}${res}</div>`});
+  h+=`<div class="rowlab">${nameOf(view)}</div>`;
+  S.locs.forEach((lid,i)=>{const id=S.pl[view].placed[i], L=P[lid], r=S.results[i];
+    const cls=rev&&r?(r.w===view?"won":r.w===opp?"lost":""):"";
+    h+=`<div class="slot mine ${L.mode} ${placing&&(sel||(selI&&id))?"can":""} ${cls}" data-slot="${i}" role="button" tabindex="${placing?0:-1}" aria-label="${L.name}に置く">${id?wc(id,S.pl[view].items[i],rev&&r?{v:view?r.vb:r.va,iok:r.st[view].iok}:null):(rev?"なし":"")}</div>`});
+  $("board").innerHTML=h;
+
+  const me=S.pl[view];
+  $("handTitle").textContent=`${nameOf(view)}の手札`;
+  $("deckInfo").textContent=`山札 ${S.deck.length}枚・場所札 残り${S.placeDeck.length}枚`;
+  const hideHand=!placing&&S.mode==="hot";
+  $("zoomBtn").hidden=!(placing&&sel);
+  let hh=me.hand.map(id=>`<button class="h" type="button" data-id="${id}" aria-pressed="${sel===id}" ${hideHand?"disabled":""}>${hideHand?`<div class="back-card"></div>`:wc(id)}</button>`).join("");
+  for(let i=me.hand.length;i<HAND;i++)hh+=`<div class="empty"></div>`;
+  $("hand").innerHTML=hh;
+
+  $("itemTitle").textContent=`${nameOf(view)}の道具`;
+  $("itemInfo").textContent=`道具の山札 ${S.itemDeck.length}枚`;
+  $("items").innerHTML=me.ihand.map(x=>hideHand?`<div class="it hid">伏せ札</div>`:itemCard(x,`aria-pressed="${selI===x}" ${placing?"":"disabled"}`)).join("")||`<span class="none">道具はありません</span>`;
+  $("log").hidden=!rev;
+  if(rev)$("log").innerHTML=S.results.map((r,i)=>{const n=s=>S.pl[s].placed[i]?`${W[S.pl[s].placed[i]].name} ${s?r.vb:r.va}`:"なし";
+    return `<div><b>${P[S.locs[i]].name}</b> <span>${nameOf(0)}：${n(0)} ／ ${nameOf(1)}：${n(1)}</span>${r.log.length?`<ul>${r.log.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`}).join("");
+  const go=$("goBtn"), clr=$("clearBtn"); clr.hidden=!placing;
+  if(placing){go.textContent="配置完了"; go.disabled=false;
+    const n=me.placed.filter(Boolean).length;
+    $("msg").textContent=selI?`${IT[selI].name}を付ける武将（置いたもの）を選んでください。`:sel?`${W[sel].name}を置く場所を選んでください。能力「${ABIL[sel][0]}」：${ABIL[sel][1]}。`:`手札を選んで場所に置きます（${n}/3）。置かない場所があっても構いません。`;
+  }else if(S.phase==="reveal"){go.textContent=S.round>=ROUNDS?"結果を見る":"次の戦へ"; go.disabled=false;
+    const g=S.results.map(r=>r.w===0?r.pt:0).reduce((a,b)=>a+b,0), g2=S.results.map(r=>r.w===1?r.pt:0).reduce((a,b)=>a+b,0);
+    $("msg").textContent=`この戦の獲得：${nameOf(0)} ${g}点、${nameOf(1)} ${g2}点。札を押すと拡大します。`;
+  }else{go.textContent="もう一度"; go.disabled=false; $("msg").textContent="合戦終了"}
+}
+
+/* ===== 重ね画面 ===== */
+function hideOv(){$("ov").hidden=true}
+function showTitle(){
+  $("panel").innerHTML=`<h2>戦国陣取り</h2>
+  <ol class="rules">
+    <li>武将札を5枚ずつ引き、場所札が3枚並びます。</li>
+    <li>各場所に武将を1枚まで伏せて置きます。置かなくても構いません。</li>
+    <li>そろったら一斉に公開。場所ごとに指定された能力（統率・政治・武勇のどれか）が高い方がその場所札を獲得します。</li>
+    <li>場所の点は1〜10。点の低い場所で勝つと、褒美として武将札か道具札も引けます。</li>
+    <li>同じ値は引き分けで、誰も獲得しません。置いた側と置かなかった側なら、置いた側の勝ちです。</li>
+    <li>武将には固有能力があります。「札を見る」で確認できます。</li>
+    <li>道具は最初に2枚、毎戦1枚引きます。置いた武将に1枚まで付けて使い、使ったら捨て札です。</li>
+    <li>効果は、忍び→内応の密書→秀吉→謙信の順に無効化を決め、値の増加、減少、勝敗の順に処理します。</li>
+    <li>使った武将は捨て札。手札を5枚まで引き直して、全${ROUNDS}戦の合計点で競います。</li>
+  </ol>
+  <div class="choices">
+    <button type="button" data-mode="cpu"><b>CPUと対戦</b><span>1人で遊ぶ</span></button>
+    <button type="button" data-mode="hot"><b>2人で対戦</b><span>1台の画面を交代で使う。相手の配置は公開まで見えません</span></button>
+    <button type="button" id="listBtn"><b>能力と道具の一覧</b><span>武将18人の固有能力と道具12枚</span></button>
+  </div>`;
+  $("ov").hidden=false;
+}
+function showList(){
+  $("panel").innerHTML=`<h2>能力と道具</h2><button class="menu-btn" type="button" id="toTitle">戻る</button>
+  <dl class="alist">${WARLORDS.map(w=>`<div><dt>${w.name}<small>${ABIL[w.id][0]}</small></dt><dd>${ABIL[w.id][1]}</dd></div>`).join("")}</dl>
+  <div class="items">${ITEMS.map(x=>itemCard(x.id,"disabled")).join("")}</div>`;
+  $("ov").scrollTop=0;
+}
+function showHandoff(){
+  $("panel").innerHTML=`<h2>${nameOf(S.cur)}の番</h2>
+  <p>第${S.round}戦の配置です。${nameOf(1-S.cur)}は画面を見ないでください。</p>
+  <div class="choices"><button type="button" id="readyBtn"><b>準備ができた</b><span>手札を表示します</span></button></div>`;
+  $("ov").hidden=false;
+}
+function showEnd(){
+  const a=score(0),b=score(1);
+  const head=a===b?"引き分け":`${nameOf(a>b?0:1)}の勝ち`;
+  const list=i=>S.pl[i].won.map(x=>`${P[x.id].name}(${x.pt})`).join("、")||"なし";
+  $("panel").innerHTML=`<h2>${head}</h2>
+  <div class="final"><div><small>${nameOf(0)}</small><b>${a}</b></div><div><small>${nameOf(1)}</small><b>${b}</b></div></div>
+  <p class="wonlist">${nameOf(0)}：${list(0)}<br>${nameOf(1)}：${list(1)}</p>
+  <div class="choices"><button type="button" data-mode="${S.mode}"><b>同じモードでもう一度</b></button><button type="button" id="toTitle"><b>モードを選び直す</b></button></div>`;
+  $("ov").hidden=false;
+}
+
+/* ===== 合戦の演出：場所ごとに基本の値 → 効果の発動 → 勝敗を順に見せる ===== */
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let btT=null, btK=0, btDone=false;
+function showBattle(k){
+  clearTimeout(btT); btK=k; btDone=false;
+  const i=k, L=P[S.locs[i]], r=S.results[i], ids=[0,1].map(s=>S.pl[s].placed[i]);
+  const col=s=>`<div class="side ${s?"r":""}" id="bs${s}"><div class="cd">${ids[s]?wc(ids[s],S.pl[s].items[i]):`<div class="none">なし</div>`}</div>
+    <div class="vb"><span class="who">${nameOf(s)}</span><span class="num" id="bn${s}">${ids[s]?r.base[s]:"—"}</span><span class="bs">${ids[s]?`${W[ids[s]].name}・基本の${MODE[L.mode]} ${r.base[s]}`:"武将を置かず"}</span></div></div>`;
+  $("btbox").innerHTML=`<div class="bthead" style="--mc:var(--${L.mode})"><img src="img_place/${L.id}.webp" alt="">
+    <span class="step">第${S.round}戦　${k+1}／3か所目</span>
+    <div class="tx"><span class="nm"><small>${L.kind}・${L.pref}</small>${L.name}</span>
+    <span class="tg"><span class="md">${MODE[L.mode]}で競う</span><span>${L.pt}点</span>${L.rw?`<span>褒美 ${L.rw[0]==="w"?"武将札":"道具札"}${L.rw[1]}</span>`:""}</span></div></div>
+    <div class="duel">${col(0)}<span class="duelvs">対</span>${col(1)}</div>
+    <ol class="feed" id="feed" aria-live="polite"></ol>
+    <div id="verdict"></div>
+    <div class="btnav"><button class="sub" type="button" id="btSkip">演出を飛ばす</button><button class="go" type="button" id="btNext">${k<2?"次の場所へ":"盤面に戻る"}</button></div>`;
+  $("bt").hidden=false; $("bt").scrollTop=0;
+  const cur=[r.base[0],r.base[1]], feed=$("feed");
+  const q=[];
+  if(!ids[0]||!ids[1]) q.push({plain:ids[0]||ids[1]?`${nameOf(ids[0]?1:0)}は武将を置かなかった。`:"どちらも武将を置かなかった。"});
+  else if(!r.steps.some(e=>["void","add","down","guard"].includes(e.k))) q.push({plain:`特別な効果はなし。基本の${MODE[L.mode]}で勝負。`});
+  r.steps.forEach(e=>q.push(e));
+  q.push({verdict:1});
+  const sideEl=s=>$("bs"+s);
+  const flash=(s,c)=>{const el=sideEl(s);el.classList.remove("buff","hit");void el.offsetWidth;el.classList.add(c)};
+  const setNum=(s,v,d)=>{const n=$("bn"+s);n.textContent=v;n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop");
+    if(d){const f=document.createElement("span");f.className="dl "+(d>0?"up":"dn");f.textContent=(d>0?"+":"")+d;n.parentNode.appendChild(f);setTimeout(()=>f.remove(),1100)}};
+  const play=e=>{
+    if(e.plain){feed.insertAdjacentHTML("beforeend",`<li class="plain">${e.plain}</li>`);return}
+    if(e.verdict){showVerdict(i);return}
+    const tagc=e.tag==="固有能力"?"ab":"it", efc=e.k==="add"||e.k==="sure"||e.k==="tiewin"||(e.k==="pt"&&e.n>0)?"up":e.k==="down"||e.k==="void"||(e.k==="pt"&&e.n<0)?"dn":"nt";
+    feed.insertAdjacentHTML("beforeend",`<li class="s${e.by}" style="--sc:${e.by===0?"#c9a25a":"#7f9ccf"}"><span class="tag ${tagc}">${e.tag}</span>
+      <span class="t"><b>${e.src}<small>${e.who?e.who+"（"+nameOf(e.by)+"）":nameOf(e.by)+"の"+e.tag}</small></b><span>${e.desc}</span></span><span class="ef ${efc}">${e.eff}</span></li>`);
+    if(e.k==="add"){cur[e.on]+=e.n;setNum(e.on,cur[e.on],e.n);flash(e.on,"buff")}
+    else if(e.k==="down"){const d=e.to-cur[e.on];cur[e.on]=e.to;setNum(e.on,e.to,d);flash(e.on,"hit")}
+    else if(e.k==="void"){flash(e.on,"hit");if(e.item){const t=sideEl(e.on).querySelector(".itm");if(t)t.classList.add("void")}}
+    else if(e.k==="guard"||e.k==="sure"||e.k==="tiewin"||e.k==="todraw")flash(e.by,"buff");
+  };
+  let n=0; const step=()=>{ if(n>=q.length){btDone=true;return} play(q[n++]); btT=setTimeout(step,q[n]&&q[n].verdict?900:1100) };
+  if(RM){q.forEach(play);btDone=true} else btT=setTimeout(step,700);
+  $("btNext").onclick=()=>{ if(!btDone){clearTimeout(btT);while(n<q.length)play(q[n++]);btDone=true;return} if(k<2)showBattle(k+1);else closeBattle() };
+  $("btSkip").onclick=closeBattle;
+  $("btNext").focus();
+}
+function showVerdict(i){
+  const r=S.results[i], L=P[S.locs[i]];
+  [0,1].forEach(s=>{const el=$("bs"+s);el.classList.remove("buff","hit");if(r.w>=0)el.classList.add(r.w===s?"win":"lose")});
+  const extra=[];
+  if(r.w>=0){ if(r.pt!==L.pt)extra.push(`場所の点 ${L.pt} → ${r.pt}点`);
+    if(r.gift)extra.push(`褒美として${L.rw[0]==="w"?"武将札":"道具札"}を${r.gift}枚引いた`); else if(L.rw)extra.push("褒美の山札が尽きていて引けなかった"); }
+  r.back.forEach((ids,s)=>ids.forEach(id=>extra.push(`${W[id].name}は${nameOf(s)}の手札に戻る`)));
+  $("verdict").innerHTML=r.w<0?`<div class="verdict"><b>引き分け</b><span>${L.name}は誰の手にも渡らない</span>${extra.map(x=>`<span>${x}</span>`).join("")}</div>`
+    :`<div class="verdict ${r.w===0||S.mode==="hot"?"won":""}"><b>${nameOf(r.w)}の勝ち</b><span>${L.name}を獲得　${r.pt}点</span>${extra.map(x=>`<span>${x}</span>`).join("")}</div>`;
+}
+function closeBattle(){clearTimeout(btT);$("bt").hidden=true;$("goBtn").focus()}
+
+/* ===== 入力 ===== */
+$("hand").addEventListener("click",e=>{const b=e.target.closest(".h");if(!b||b.disabled)return;if(S.phase!=="place"){showZoom(b.dataset.id);return}selI=null;sel=sel===b.dataset.id?null:b.dataset.id;render()});
+$("items").addEventListener("click",e=>{const b=e.target.closest(".it[data-it]");if(!b||b.disabled||S.phase!=="place")return;sel=null;selI=selI===b.dataset.it?null:b.dataset.it;render()});
+$("board").addEventListener("click",e=>{const s=e.target.closest(".slot.mine");if(s&&S.phase==="place"){if(!sel&&!selI&&e.target.closest(".itm")){takeItem(+s.dataset.slot);render()}else place(+s.dataset.slot);return}const c=e.target.closest(".wc");if(c&&S.phase!=="place")showZoom(c.dataset.id)});
+$("zoomBtn").onclick=()=>sel&&showZoom(sel);
+$("zoom").onclick=closeZoom;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeZoom();if(!$("bt").hidden)closeBattle()}});
+$("board").addEventListener("keydown",e=>{const s=e.target.closest(".slot.mine");if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();place(+s.dataset.slot)}});
+$("goBtn").onclick=()=>{if(S.phase==="place")confirmPlace();else if(S.phase==="reveal")next();else showEnd()};
+$("clearBtn").onclick=()=>{const me=S.pl[S.cur];me.placed.forEach(id=>id&&me.hand.push(id));me.placed=[null,null,null];[0,1,2].forEach(takeItem);sel=selI=null;render()};
+$("menuBtn").onclick=showTitle;
+$("panel").addEventListener("click",e=>{
+  const m=e.target.closest("[data-mode]"); if(m){newGame(m.dataset.mode);return}
+  if(e.target.closest("#readyBtn")){S.phase="place";hideOv();render()}
+  if(e.target.closest("#toTitle"))showTitle();
+  if(e.target.closest("#listBtn"))showList();
+});
+
+/* 起動：公開更新時は対局を引き継ぐ */
+function start(data){
+  if(data&&data.S&&data.S.ver===3){S=data.S;render();if(S.phase==="handoff")showHandoff();else if(S.phase==="end")showEnd();else hideOv();}
+  else{newGame("cpu");showTitle();}
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
