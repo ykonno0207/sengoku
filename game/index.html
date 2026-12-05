@@ -93,6 +93,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .plate{position:absolute;top:5px;left:5px;z-index:1;background:#f6efdc;color:#1d1a16;border:1.5px solid #2b2a3a;font-family:var(--f-display);font-weight:800;
   writing-mode:vertical-rl;font-size:clamp(9px,2.4vw,13px);letter-spacing:.04em;padding:3px 1px;line-height:1;white-space:nowrap}
 .region{position:absolute;top:5px;right:5px;z-index:1;font-size:9px;font-weight:700;padding:1px 4px;color:#fff;border-radius:2px;background:var(--rc)}
+.wc .ab{font-size:clamp(8px,2.2vw,9.5px);line-height:1.25;padding:2px 4px;border-top:1px solid #d6c9aa;background:#efe4cb;color:#3a3127;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:0 0 auto}
+.wc .ab b{color:#a3301f;margin-right:3px}
 .wc .st{display:grid;grid-template-columns:repeat(3,1fr);font-size:10px;font-weight:700;border-top:1px solid #d6c9aa}
 .wc .st span{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:2px 0}
 .wc .st b{font-family:var(--f-display);font-size:clamp(13px,3.4vw,17px);font-variant-numeric:tabular-nums}
@@ -282,25 +284,25 @@ const WARLORDS=[
  ["mori_motonari","毛利元就","中国",7,9],["akechi_mitsuhide","明智光秀","近畿",4,6],["shimazu_yoshihiro","島津義弘","九州",4,2]
 ].map(([id,name,region,mil,pol])=>({id,name,region,mil,pol,val:VAL[id]}));
 const W=Object.fromEntries(WARLORDS.map(w=>[w.id,w]));
-const RC={"東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","九州":"#3f4d6b"};
+const RC={"足軽":"#6b5a45","東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","九州":"#3f4d6b"};
 
 /* 場所札：戦場は統率、城下の栄えた城は政治、奮戦で知られる場所は武勇で競う（試作用の仮データ） */
 /* 城・戦場札（「日本の名城30選 かわいいイラスト集」より。カードページと同じ内容） */
 const PLACES=[
- {id:"sanadamaru",name:"真田丸",kind:"城",mode:"val",pt:9,pref:"大阪府"},
+ {id:"sanadamaru",name:"真田丸",kind:"城",mode:"val",pt:9,pref:"大阪府",rw:["w",1]},
  {id:"sekigahara",name:"関ヶ原",kind:"戦場",mode:"mil",pt:10,pref:"岐阜県"},
  {id:"mikatagahara",name:"三方ヶ原",kind:"戦場",mode:"mil",pt:6,pref:"静岡県"},
- {id:"odawara",name:"小田原城",kind:"城",mode:"mil",pt:10,pref:"神奈川県"},
- {id:"kumamoto",name:"熊本城",kind:"城",mode:"mil",pt:10,pref:"熊本県"},
- {id:"himeji",name:"姫路城",kind:"城",mode:"mil",pt:9,pref:"兵庫県"},
- {id:"gassantoda",name:"月山富田城",kind:"城",mode:"val",pt:8,pref:"島根県"},
- {id:"kasugayama",name:"春日山城",kind:"城",mode:"mil",pt:8,pref:"新潟県"},
+ {id:"odawara",name:"小田原城",kind:"城",mode:"mil",pt:10,pref:"神奈川県",rw:["w",1]},
+ {id:"kumamoto",name:"熊本城",kind:"城",mode:"mil",pt:10,pref:"熊本県",rw:["w",1]},
+ {id:"himeji",name:"姫路城",kind:"城",mode:"mil",pt:9,pref:"兵庫県",rw:["w",1]},
+ {id:"gassantoda",name:"月山富田城",kind:"城",mode:"val",pt:8,pref:"島根県",rw:["w",1]},
+ {id:"kasugayama",name:"春日山城",kind:"城",mode:"mil",pt:8,pref:"新潟県",rw:["w",1]},
  {id:"edo",name:"江戸城",kind:"城",mode:"pol",pt:10,pref:"東京都"},
- {id:"nanao",name:"七尾城",kind:"城",mode:"mil",pt:7,pref:"石川県"},
- {id:"odani",name:"小谷城",kind:"城",mode:"mil",pt:6,pref:"滋賀県"},
- {id:"koriyama",name:"吉田郡山城",kind:"城",mode:"val",pt:5,pref:"広島県"},
- {id:"ueda",name:"上田城",kind:"城",mode:"val",pt:5,pref:"長野県"},
- {id:"karasawayama",name:"唐沢山城",kind:"城",mode:"val",pt:5,pref:"栃木県"},
+ {id:"nanao",name:"七尾城",kind:"城",mode:"mil",pt:7,pref:"石川県",rw:["w",1]},
+ {id:"odani",name:"小谷城",kind:"城",mode:"mil",pt:6,pref:"滋賀県",rw:["w",1]},
+ {id:"koriyama",name:"吉田郡山城",kind:"城",mode:"val",pt:5,pref:"広島県",rw:["w",1]},
+ {id:"ueda",name:"上田城",kind:"城",mode:"val",pt:5,pref:"長野県",rw:["w",1]},
+ {id:"karasawayama",name:"唐沢山城",kind:"城",mode:"val",pt:5,pref:"栃木県",rw:["w",1]},
  {id:"yanagawa",name:"柳川城",kind:"城",mode:"mil",pt:4,pref:"福岡県",rw:["w",1]},
  {id:"miki",name:"三木城",kind:"城",mode:"val",pt:4,pref:"兵庫県",rw:["w",1]},
  {id:"tottori",name:"鳥取城",kind:"城",mode:"val",pt:3,pref:"鳥取県",rw:["w",1]},
@@ -341,7 +343,7 @@ const DETAIL={date_masamune:{"kana":"だて まさむね","b":1567,"d":1636,"ali
  shimazu_yoshihiro:{"kana":"しまづ よしひろ","b":1535,"d":1619,"alias":"鬼島津","bio":"兄・義久を支え、九州制覇の戦いで先陣を担った猛将。朝鮮の泗川で大軍を破り、関ヶ原では敵中突破の退却「島津の退き口」で生還した。","size":[326,335],"why":["約1万・慶長の役（1597〜98）","30人中27位。統治は兄・義久の役割が大","木崎原で約300の兵で伊東軍約3千を破る。関ヶ原では敵中を突破して退却"]}};
 const P=Object.fromEntries(PLACES.map(p=>[p.id,p]));
 const MODE={mil:"統率",pol:"政治",val:"武勇"};
-const ROUNDS=3, HAND=5;
+const ROUNDS=5, HAND=3; /* 全5戦×3か所＝1局で15か所。毎戦、手札が3枚になるまで足軽を引く */
 
 /* ===== 固有能力と道具（カードページと共通のデータ） ===== */
 const ABIL={
@@ -362,8 +364,30 @@ const ABIL={
  matsunaga_hisahide:["平蜘蛛の道連れ","負けるとき引き分けにする"],
  ishida_mitsunari:["三献茶","別の場所の味方全員の値+1"],
  mori_motonari:["三本の矢","3か所すべてに味方がいれば味方全員の値+1"],
- shimazu_yoshihiro:["島津の退き口","負けたとき相手が得る点を3減らす"]
+ shimazu_yoshihiro:["島津の退き口","負けたとき相手が得る点を3減らす"],
+ ashigaru_yari:["槍衾","別の場所に槍足軽がいれば自分の値+1"],
+ ashigaru_yumi:["遠矢","相手の値-1"],
+ ashigaru_teppo:["三段撃ち","武勇で競う場所なら自分の値+2"]
 };
+/* ===== 足軽：各自の山札に各3枚。札の識別名は「ashigaru_yari~1」のように番号を付け、データは元の足軽を共有する ===== */
+const ASHI=[
+ {id:"ashigaru_yari",name:"槍足軽",region:"足軽",mil:2,pol:1,val:3},
+ {id:"ashigaru_yumi",name:"弓足軽",region:"足軽",mil:3,pol:1,val:2},
+ {id:"ashigaru_teppo",name:"鉄砲足軽",region:"足軽",mil:2,pol:1,val:2}];
+Object.assign(DETAIL,{
+ ashigaru_yari:{kana:"やりあしがる",b:null,alias:"長柄組",size:[197,456],bio:"長柄槍を持つ足軽。長いものは三間半（約6.4m）にもなった。隊列を組んで槍先を揃え、敵の突撃を食い止めた。",why:["足軽の主力。組頭の指揮で隊列を組んで戦う","政治には関わらない","長柄槍の槍衾で敵の突撃を止める"]},
+ ashigaru_yumi:{kana:"ゆみあしがる",b:null,alias:"弓組",size:[218,458],bio:"弓で戦う足軽。合戦は両軍が矢を射ち合う「矢合わせ」から始まることが多かった。",why:["組頭の号令で一斉に射て、合戦の口火を切る","政治には関わらない","離れた敵を射るが、接近戦は苦手"]},
+ ashigaru_teppo:{kana:"てっぽうあしがる",b:null,alias:"鉄砲組",size:[256,361],bio:"火縄銃を持つ足軽。鉄砲伝来から急速に広まり、長篠の戦いなどで威力を見せた。",why:["鉄砲組として組頭の指揮で動く","政治には関わらない","威力は大きいが弾込めが遅い。交代で撃つ「三段撃ち」は伝承とされる"]}});
+/* 札の上に出す短い効果（1行） */
+const ABS={akechi_mitsuhide:"対信長なら必ず勝つ",oda_nobunaga:"対義元なら必ず勝つ",sanada_nobushige:"対家康なら必ず勝つ",toyotomi_hideyoshi:"相手の能力を無効",
+ tokugawa_ieyasu:"引き分けを勝ちに",imagawa_yoshimoto:"東海の味方がいれば+2",takeda_shingen:"戦場なら+2",uesugi_kenshin:"相手の道具を無効",
+ date_masamune:"相手の総合が上なら+2",mogami_yoshiaki:"相手の値-2",satake_yoshishige:"武勇の場所なら+2",hojo_ujiyasu:"城なら+2",
+ honda_tadakatsu:"負けても手札に戻る",kuroda_kanbei:"城なら相手の値半分",matsunaga_hisahide:"負けを引き分けに",ishida_mitsunari:"他の味方全員+1",
+ mori_motonari:"3か所に味方なら全員+1",shimazu_yoshihiro:"負けても相手の点-3",ashigaru_yari:"他に槍足軽がいれば+1",ashigaru_yumi:"相手の値-1",ashigaru_teppo:"武勇の場所なら+2"};
+const bid=id=>id?String(id).split("~")[0]:id;
+const isAsh=id=>!!id&&bid(id).startsWith("ashigaru_");
+ASHI.forEach(a=>{W[a.id]=a; for(let n=1;n<=6;n++){const k=a.id+"~"+n; W[k]=a; ABIL[k]=ABIL[a.id]; DETAIL[k]=DETAIL[a.id]}});
+const ashDeck=s=>shuffle(ASHI.flatMap(a=>[1,2,3].map(n=>a.id+"~"+(n+s*3))));
 const ITEMS=[
  {id:"nihongo",name:"名槍・日本号",g:"槍",type:"武器",desc:"武勇で競う場所なら値+3"},
  {id:"tanegashima",name:"種子島",g:"銃",type:"武器",desc:"戦場なら値+2"},
@@ -383,7 +407,7 @@ const START_ITEMS=2;
 const total=id=>W[id].mil+W[id].pol+W[id].val;
 /* 自分側の条件だけで決まる道具の加算 */
 function itemBonus(it,L){return it==="nihongo"&&L.mode==="val"?3:it==="tanegashima"&&L.kind==="戦場"?2:it==="ozutsu"&&L.kind==="城"?3:it==="masamune"?1:it==="gunbai"&&L.mode==="mil"?3:it==="chaki"&&L.mode==="pol"?3:0}
-function selfBonus(id,L){return id==="takeda_shingen"&&L.kind==="戦場"?2:id==="satake_yoshishige"&&L.mode==="val"?2:id==="hojo_ujiyasu"&&L.kind==="城"?2:0}
+function selfBonus(id,L){id=bid(id);return id==="ashigaru_teppo"&&L.mode==="val"?2:id==="takeda_shingen"&&L.kind==="戦場"?2:id==="satake_yoshishige"&&L.mode==="val"?2:id==="hojo_ujiyasu"&&L.kind==="城"?2:0}
 const SUREWIN={akechi_mitsuhide:"oda_nobunaga",oda_nobunaga:"imagawa_yoshimoto",sanada_nobushige:"tokugawa_ieyasu"};
 /* 3か所をまとめて判定する。処理順：忍び → 密書 → 秀吉 → 謙信 → 値の加算 → 値の減算 → 勝敗 */
 /* 判定の各段階を「出来事」として記録する（演出と記録に使う）。
@@ -392,7 +416,7 @@ const SUREWIN={akechi_mitsuhide:"oda_nobunaga",oda_nobunaga:"imagawa_yoshimoto",
 function resolveAll(locs,pl){
   const Ls=locs.map(l=>P[l]), ev=locs.map(()=>[]);
   const c=[0,1].map(s=>locs.map((_,i)=>{const id=pl[s].placed[i]||null;return{id,it:id&&pl[s].items[i]||null,ab:true,iok:true}}));
-  const has=(x,id)=>x.id===id&&x.ab, use=(x,it)=>x.it===it&&x.iok;
+  const has=(x,id)=>bid(x.id)===id&&x.ab, use=(x,it)=>x.it===it&&x.iok;
   const A=id=>`${W[id].name}「${ABIL[id][0]}」`;
   const AB=id=>({src:ABIL[id][0],tag:"固有能力",who:W[id].name,desc:ABIL[id][1]});
   const IM=it=>({src:IT[it].name,tag:IT[it].type,who:"",desc:IT[it].desc});
@@ -409,18 +433,19 @@ function resolveAll(locs,pl){
     if(x.ab){add(selfBonus(x.id,L),AB(x.id),A(x.id));
       if(x.id==="imagawa_yoshimoto"&&c[s].some((y,j)=>j!==i&&y.id&&W[y.id].region==="東海"))add(2,AB(x.id),A(x.id));
       if(x.id==="date_masamune"&&o.id&&total(o.id)>total(x.id))add(2,AB(x.id),A(x.id));}
+    if(has(x,"ashigaru_yari")&&c[s].some((y,j)=>j!==i&&bid(y.id)==="ashigaru_yari"))add(1,AB(x.id),A(x.id));
     if(c[s].some((y,j)=>j!==i&&has(y,"ishida_mitsunari")))add(1,AB("ishida_mitsunari"),A("ishida_mitsunari"));
     if(c[s].every(y=>y.id)&&c[s].some(y=>has(y,"mori_motonari")))add(1,AB("mori_motonari"),A("mori_motonari"));
     if(x.it&&x.iok)add(itemBonus(x.it,L),IM(x.it),IT[x.it].name);
     const down=[];
-    if(o.id){ if(has(o,"mogami_yoshiaki"))down.push([-2,AB(o.id),A(o.id)]); if(use(o,"hyoro"))down.push([-2,IM("hyoro"),"兵糧攻め"]); if(has(o,"kuroda_kanbei")&&L.kind==="城")down.push([0,AB(o.id),A(o.id)]); }
+    if(o.id){ if(has(o,"mogami_yoshiaki"))down.push([-2,AB(o.id),A(o.id)]); if(has(o,"ashigaru_yumi"))down.push([-1,AB(o.id),A(o.id)]); if(use(o,"hyoro"))down.push([-2,IM("hyoro"),"兵糧攻め"]); if(has(o,"kuroda_kanbei")&&L.kind==="城")down.push([0,AB(o.id),A(o.id)]); }
     if(down.length&&use(x,"gusoku"))ev[i].push({k:"guard",by:s,on:s,...IM("gusoku"),eff:"値が下がらない",text:`当世具足：${W[x.id].name}の値は下がらない`});
     else for(const [n,info,lab] of down){const nv=n?Math.max(0,v+n):Math.floor(v/2); ev[i].push({k:"down",by:1-s,on:s,from:v,to:nv,...info,eff:`${v}→${nv}`,text:`${lab}：${W[x.id].name}の値 ${v}→${nv}`}); v=nv}
     return v};
   return locs.map((lid,i)=>{const a=c[0][i],b=c[1][i],L=Ls[i],va=val(0,i),vb=val(1,i),E=ev[i];
     let w=va===vb?-1:va>vb?0:1;
     if(a.id&&b.id){
-      const sure=[a,b].findIndex((x,s)=>SUREWIN[x.id]===[b,a][s].id&&x.ab);
+      const sure=[a,b].findIndex((x,s)=>SUREWIN[x.id]&&SUREWIN[x.id]===bid([b,a][s].id)&&x.ab);
       if(sure>=0){w=sure;E.push({k:"sure",by:sure,on:sure,...AB([a,b][sure].id),eff:"必ず勝つ",text:`${A([a,b][sure].id)}：必ず勝つ`})}
       if(w===-1){const k=[a,b].findIndex(x=>has(x,"tokugawa_ieyasu"));if(k>=0){w=k;E.push({k:"tiewin",by:k,on:k,...AB([a,b][k].id),eff:"引き分けを勝ちに",text:`${A([a,b][k].id)}：引き分けを勝ちに`})}}
       if(w>=0&&has([a,b][1-w],"matsunaga_hisahide")){E.push({k:"todraw",by:1-w,on:1-w,...AB("matsunaga_hisahide"),eff:"負けを引き分けに",text:`${A("matsunaga_hisahide")}：引き分けに`});w=-1}
@@ -442,14 +467,18 @@ function resolveAll(locs,pl){
 let S=null, sel=null, selI=null;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function newGame(mode){
-  S={ver:3, itemDeck:shuffle(ITEMS.map(x=>x.id)), mode, round:1, phase:"place", cur:0, revealed:false,
-     deck:shuffle(WARLORDS.map(w=>w.id)), placeDeck:shuffle(PLACES.map(p=>p.id)), discard:[],
+  S={ver:4, itemDeck:shuffle(ITEMS.map(x=>x.id)), mode, round:1, phase:"place", cur:0, revealed:false,
+     deck:shuffle(WARLORDS.map(w=>w.id)), placeDeck:shuffle(PLACES.map(p=>p.id)), discard:[], itemDiscard:[],
      locs:[], results:[],
-     pl:[0,1].map(()=>({hand:[],ihand:[],placed:[null,null,null],items:[null,null,null],won:[]}))};
+     pl:[0,1].map(s=>({hand:[],ihand:[],placed:[null,null,null],items:[null,null,null],won:[],adeck:ashDeck(s),adisc:[]}))};
   for(let i=0;i<START_ITEMS;i++)S.pl.forEach(p=>p.ihand.push(S.itemDeck.pop()));
-  for(let i=0;i<HAND;i++){S.pl[0].hand.push(S.deck.pop());S.pl[1].hand.push(S.deck.pop())}
+  S.pl.forEach(p=>{for(let i=0;i<HAND;i++)p.hand.push(drawA(p))});
   startRound();
 }
+/* 山札が尽きたら捨て札を混ぜて山札に戻す */
+function drawW(){if(!S.deck.length&&S.discard.length){S.deck=shuffle(S.discard);S.discard=[]}return S.deck.pop()}
+function drawA(p){if(!p.adeck.length&&p.adisc.length){p.adeck=shuffle(p.adisc);p.adisc=[]}return p.adeck.pop()}
+function drawI(){S.itemDiscard=S.itemDiscard||[];if(!S.itemDeck.length&&S.itemDiscard.length){S.itemDeck=shuffle(S.itemDiscard);S.itemDiscard=[]}return S.itemDeck.pop()}
 function startRound(){
   S.locs=S.placeDeck.splice(0,3); S.results=[]; S.revealed=false; S.cur=0; sel=selI=null;
   S.pl.forEach(p=>{p.placed=[null,null,null];p.items=[null,null,null]});
@@ -464,7 +493,7 @@ const stat=(id,mode)=>W[id][mode];
 /* ===== CPU ===== */
 function cpuPlace(){
   const me=S.pl[1], hand=me.hand.slice();
-  const unseen=WARLORDS.map(w=>w.id).filter(id=>!hand.includes(id)&&!S.discard.includes(id));
+  const unseen=[...ASHI.flatMap(a=>[a.id,a.id,a.id]),...WARLORDS.map(w=>w.id).filter(id=>!hand.includes(id)&&!S.discard.includes(id)&&!S.deck.includes(id))];
   const roundsLeft=ROUNDS-S.round;
   const pWin=(id,mode,bonus)=>{const v=stat(id,mode)+(bonus||0);const lower=unseen.filter(u=>stat(u,mode)<v).length/unseen.length;return .25+.75*lower};
   let best=null,bestV=-1e9;
@@ -472,7 +501,7 @@ function cpuPlace(){
     if(i===3){const v=val+Math.random()*.4;if(v>bestV){bestV=v;best=assign.slice()}return}
     rec(i+1,used,[...assign,null],val);
     for(const id of hand){ if(used.has(id))continue;
-      const L=P[S.locs[i]], keep=roundsLeft>0?(W[id].mil+W[id].pol+W[id].val)/30*2.7:0, gift=L.rw&&roundsLeft>0?L.rw[1]*(L.rw[0]==="w"?2.5:1.8):0;
+      const L=P[S.locs[i]], keep=roundsLeft>0?(W[id].mil+W[id].pol+W[id].val)/30*2.7:0, gift=L.rw&&roundsLeft>0?L.rw[1]*(L.rw[0]==="w"?5:1.8):0;
       rec(i+1,new Set([...used,id]),[...assign,id],val+(L.pt+gift)*pWin(id,L.mode,selfBonus(id,L))-keep);
     }
   })(0,new Set(),[],0);
@@ -511,30 +540,32 @@ function reveal(){
   S.phase="reveal"; S.cur=0; sel=selI=null;
   S.results=resolveAll(S.locs,S.pl);
   S.results.forEach((r,i)=>{if(r.w>=0)S.pl[r.w].won.push({id:S.locs[i],pt:r.pt})});
-  S.pl.forEach((p,s)=>{const back=S.results.flatMap(r=>r.back[s]);p.hand.push(...back);p.placed.forEach(id=>id&&!back.includes(id)&&S.discard.push(id))});
+  S.pl.forEach((p,s)=>{const back=S.results.flatMap(r=>r.back[s]);p.hand.push(...back);p.placed.forEach(id=>id&&!back.includes(id)&&(isAsh(id)?p.adisc:S.discard).push(id));
+    S.itemDiscard=S.itemDiscard||[];p.items.forEach(it=>it&&S.itemDiscard.push(it))});
   /* 褒美：勝った側が武将札（山札、なければ捨て札から）か道具札を引く */
   S.results.forEach((r,i)=>{const L=P[S.locs[i]];r.gift=0;if(r.w<0||!L.rw)return;const p=S.pl[r.w];
     for(let k=0;k<L.rw[1];k++){
-      if(L.rw[0]==="w"){let id=S.deck.pop();if(!id&&S.discard.length)id=S.discard.splice(Math.random()*S.discard.length|0,1)[0];if(id){p.hand.push(id);r.gift++}}
-      else{const it=S.itemDeck.pop();if(it){p.ihand.push(it);r.gift++}}}
+      if(L.rw[0]==="w"){const id=drawW();if(id){p.hand.push(id);r.gift++}}
+      else{const it=drawI();if(it){p.ihand.push(it);r.gift++}}}
     r.log.push(r.gift?`褒美：${nameOf(r.w)}が${L.rw[0]==="w"?"武将札":"道具札"}を${r.gift}枚引く`:"褒美：山札が尽きていて引けない")});
   render(false); showBattle(0);
 }
 function next(){
   if(S.round>=ROUNDS){S.phase="end"; showEnd(); render(); return}
   S.round++;
-  for(let k=0;k<HAND;k++)for(const p of S.pl){ if(p.hand.length<HAND&&S.deck.length)p.hand.push(S.deck.pop()) }
-  S.pl.forEach(p=>{if(S.itemDeck.length)p.ihand.push(S.itemDeck.pop())});
+  for(let k=0;k<HAND;k++)for(const p of S.pl){ if(p.hand.length<HAND){const id=drawA(p);if(id)p.hand.push(id)} }
+  S.pl.forEach(p=>{const it=drawI();if(it)p.ihand.push(it)});
   startRound();
 }
 
 /* ===== 描画 ===== */
 const $=id=>document.getElementById(id);
-function wc(id,it,info){const w=W[id];return `<div class="wc" data-id="${id}"><div class="art" style="--rc:${RC[w.region]}"><img src="img/${id}.webp" alt="${w.name}" style="--ih:${(DETAIL[id].size[1]/472*94).toFixed(2)}%"><span class="plate">${w.name}</span><span class="region">${w.region}</span>${info?`<span class="fin">${info.v}</span>`:""}${it?`<span class="itm ${info&&!info.iok?"void":""}" data-itm="1">${IT[it].g} ${IT[it].name}</span>`:""}</div>
+function wc(id,it,info){const w=W[id];return `<div class="wc" data-id="${id}"><div class="art" style="--rc:${RC[w.region]}"><img src="img/${bid(id)}.webp" alt="${w.name}" style="--ih:${(DETAIL[id].size[1]/472*94).toFixed(2)}%"><span class="plate">${w.name}</span><span class="region">${w.region}</span>${info?`<span class="fin">${info.v}</span>`:""}${it?`<span class="itm ${info&&!info.iok?"void":""}" data-itm="1">${IT[it].g} ${IT[it].name}</span>`:""}</div>
+  <div class="ab" title="${ABIL[id][0]}：${ABIL[id][1]}"><b>${ABIL[id][0]}</b>${ABS[bid(id)]}</div>
   <div class="st"><span class="m">統<b>${w.mil}</b></span><span class="p">政<b>${w.pol}</b></span><span class="v">武<b>${w.val}</b></span></div></div>`}
 function showZoom(id){const w=W[id],d=DETAIL[id],L=["統率","政治","武勇"],v=[w.mil,w.pol,w.val];
-  $("zoom").innerHTML=`<div class="zbox"><div class="zcard" style="--rc:${RC[w.region]}"><div class="art"><img src="img/${id}.webp" alt="${w.name}" style="--iw:${(d.size[0]/3.8).toFixed(3)}%"><span class="plate">${w.name}</span><span class="region">${w.region}</span><span class="alias">${d.alias}</span></div>
-  <div class="zinfo"><div><span>${d.kana}</span><span>${d.b}–${d.d}</span></div>${L.map((l,k)=>`<div><span>${l}</span><span class="pips">${Array.from({length:10},(_,n)=>`<i class="${n<v[k]?(v[k]===10?"on max":"on"):""}"></i>`).join("")}</span><b>${v[k]}</b></div>`).join("")}</div></div>
+  $("zoom").innerHTML=`<div class="zbox"><div class="zcard" style="--rc:${RC[w.region]}"><div class="art"><img src="img/${bid(id)}.webp" alt="${w.name}" style="--iw:${(d.size[0]/3.8).toFixed(3)}%"><span class="plate">${w.name}</span><span class="region">${w.region}</span><span class="alias">${d.alias}</span></div>
+  <div class="zinfo"><div><span>${d.kana}</span><span>${d.b?`${d.b}–${d.d}`:"戦国時代の兵"}</span></div>${L.map((l,k)=>`<div><span>${l}</span><span class="pips">${Array.from({length:10},(_,n)=>`<i class="${n<v[k]?(v[k]===10?"on max":"on"):""}"></i>`).join("")}</span><b>${v[k]}</b></div>`).join("")}</div></div>
   <div class="ztext"><div><h3>固有能力：${ABIL[id][0]}</h3><p>${ABIL[id][1]}</p></div><p>${d.bio}</p>${L.map((l,k)=>`<div><h3>${l} ${v[k]}</h3><p>${d.why[k]}</p></div>`).join("")}<button class="menu-btn" id="zoomClose" type="button">閉じる</button></div></div>`;
   $("zoom").hidden=false;$("zoomClose").focus()}
 function itemCard(x,attr){const t=IT[x];return `<button class="it" type="button" data-it="${x}" ${attr}><i>${t.g}</i><span><b>${t.name}</b><small>${t.type}</small><em>${t.desc}</em></span></button>`}
@@ -562,12 +593,12 @@ function render(anim){
 
   const me=S.pl[view];
   $("handTitle").textContent=`${nameOf(view)}の手札`;
-  $("deckInfo").textContent=`山札 ${S.deck.length}枚・場所札 残り${S.placeDeck.length}枚`;
+  $("deckInfo").textContent=`足軽の山札 ${me.adeck.length}枚・武将の山札 ${S.deck.length}枚・場所札 残り${S.placeDeck.length}枚`;
   const hideHand=!placing&&S.mode==="hot";
   $("zoomBtn").hidden=!(placing&&sel);
   let hh=me.hand.map(id=>`<button class="h" type="button" data-id="${id}" aria-pressed="${sel===id}" ${hideHand?"disabled":""}>${hideHand?`<div class="back-card"></div>`:wc(id)}</button>`).join("");
   for(let i=me.hand.length;i<HAND;i++)hh+=`<div class="empty"></div>`;
-  $("hand").innerHTML=hh;
+  $("hand").innerHTML=hh; $("hand").style.gridTemplateColumns=`repeat(${Math.max(HAND,me.hand.length)},minmax(0,104px))`;
 
   $("itemTitle").textContent=`${nameOf(view)}の道具`;
   $("itemInfo").textContent=`道具の山札 ${S.itemDeck.length}枚`;
@@ -590,26 +621,28 @@ function hideOv(){$("ov").hidden=true}
 function showTitle(){
   $("panel").innerHTML=`<h2>戦国陣取り</h2>
   <ol class="rules">
-    <li>武将札を5枚ずつ引き、場所札が3枚並びます。</li>
+    <li>各自、足軽9枚（槍・弓・鉄砲 各3枚）の山札を持ち、3枚引きます。場所札は毎戦3枚並びます。</li>
+    <li>名のある武将は、城の褒美（武将札）でしか手に入りません。</li>
     <li>各場所に武将を1枚まで伏せて置きます。置かなくても構いません。</li>
     <li>そろったら一斉に公開。場所ごとに指定された能力（統率・政治・武勇のどれか）が高い方がその場所札を獲得します。</li>
-    <li>場所の点は1〜10。点の低い場所で勝つと、褒美として武将札か道具札も引けます。</li>
+    <li>場所の点は1〜10。統率・武勇の城で勝つと褒美の武将札、点の低い政治の城では道具札も引けます。</li>
     <li>同じ値は引き分けで、誰も獲得しません。置いた側と置かなかった側なら、置いた側の勝ちです。</li>
     <li>武将には固有能力があります。「札を見る」で確認できます。</li>
     <li>道具は最初に2枚、毎戦1枚引きます。置いた武将に1枚まで付けて使い、使ったら捨て札です。</li>
     <li>効果は、忍び→内応の密書→秀吉→謙信の順に無効化を決め、値の増加、減少、勝敗の順に処理します。</li>
-    <li>使った武将は捨て札。手札を5枚まで引き直して、全${ROUNDS}戦の合計点で競います。</li>
+    <li>使った足軽は自分の捨て札、武将と道具は共通の捨て札へ。山札が尽きたら捨て札を混ぜて山札に戻します。</li>
+    <li>毎戦、手札が3枚になるまで足軽を引き、全${ROUNDS}戦（場所は全部で15か所）の合計点で競います。</li>
   </ol>
   <div class="choices">
     <button type="button" data-mode="cpu"><b>CPUと対戦</b><span>1人で遊ぶ</span></button>
     <button type="button" data-mode="hot"><b>2人で対戦</b><span>1台の画面を交代で使う。相手の配置は公開まで見えません</span></button>
-    <button type="button" id="listBtn"><b>能力と道具の一覧</b><span>武将18人の固有能力と道具12枚</span></button>
+    <button type="button" id="listBtn"><b>能力と道具の一覧</b><span>武将18人・足軽3種の固有能力と道具12枚</span></button>
   </div>`;
   $("ov").hidden=false;
 }
 function showList(){
   $("panel").innerHTML=`<h2>能力と道具</h2><button class="menu-btn" type="button" id="toTitle">戻る</button>
-  <dl class="alist">${WARLORDS.map(w=>`<div><dt>${w.name}<small>${ABIL[w.id][0]}</small></dt><dd>${ABIL[w.id][1]}</dd></div>`).join("")}</dl>
+  <dl class="alist">${[...ASHI,...WARLORDS].map(w=>`<div><dt>${w.name}<small>${ABIL[w.id][0]}</small></dt><dd>${ABIL[w.id][1]}</dd></div>`).join("")}</dl>
   <div class="items">${ITEMS.map(x=>itemCard(x.id,"disabled")).join("")}</div>`;
   $("ov").scrollTop=0;
 }
@@ -706,7 +739,7 @@ $("panel").addEventListener("click",e=>{
 
 /* 起動：公開更新時は対局を引き継ぐ */
 function start(data){
-  if(data&&data.S&&data.S.ver===3){S=data.S;render();if(S.phase==="handoff")showHandoff();else if(S.phase==="end")showEnd();else hideOv();}
+  if(data&&data.S&&data.S.ver===4){S=data.S;render();if(S.phase==="handoff")showHandoff();else if(S.phase==="end")showEnd();else hideOv();}
   else{newGame("cpu");showTitle();}
 }
 window.claude?.hot?.snapshot?.(()=>({S}));

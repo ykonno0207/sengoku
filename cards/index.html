@@ -98,6 +98,7 @@ select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);
 
 .abil{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
 .abil small{font-size:11px;color:var(--ink-soft)}.abil b{font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--shu)}
+.abeff{margin:-3px 0 0;font-size:12px;line-height:1.4;text-align:right;color:var(--ink)}
 .abtxt{margin:0 16px;padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;font-size:12.5px;text-align:left}
 .abtxt b{font-family:var(--f-display);color:var(--shu);font-size:15px}
 .sec{font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:.08em;margin:44px 0 2px}.hint2{margin:0 0 16px;font-size:12px;color:var(--ink-soft)}
@@ -162,8 +163,8 @@ footer{margin-top:36px;font-size:12px;color:var(--ink-soft);border-top:1px solid
 
 <div class="wrap">
   <header>
-    <h1>戦国武将カード<small>ちびキャラ図鑑2より 十八将</small></h1>
-    <div class="count"><b id="cnt">18</b>枚</div>
+    <h1>戦国武将カード<small>ちびキャラ図鑑2より 十八将と足軽三種</small></h1>
+    <div class="count"><b id="cnt">21</b>枚</div>
   </header>
   <div class="controls">
     <div class="chips" id="chips" role="group" aria-label="地方で絞り込み"></div>
@@ -178,21 +179,21 @@ footer{margin-top:36px;font-size:12px;color:var(--ink-soft);border-top:1px solid
       </select>
     </label>
   </div>
-  <p class="hint">札を押すと裏返り、固有能力の効果、略伝、能力値の根拠が読めます。</p>
+  <p class="hint">札を押すと裏返り、略伝と能力値の根拠が読めます。ゲームでは足軽（槍・弓・鉄砲 各3枚）が最初の手札になり、名のある武将は城の褒美でだけ手に入ります。</p>
   <div class="grid" id="grid"></div>
   <h2 class="sec">城・戦場カード</h2>
-  <p class="hint2">武将を置いて競う場所の札です。札ごとに競う能力（統率・政治・武勇）と、勝つと得る点（1〜10）が決まっています。点の低い場所では、褒美として武将札か道具札ももらえます。押すと裏返り、由来が読めます。</p>
+  <p class="hint2">武将を置いて競う場所の札です。札ごとに競う能力（統率・政治・武勇）と、勝つと得る点（1〜10）が決まっています。統率・武勇の城では武将札、点の低い政治の城では道具札が褒美としてもらえます。押すと裏返り、由来が読めます。</p>
   <div class="chips" id="pchips" role="group" aria-label="城・戦場の絞り込み" style="margin-bottom:16px"></div>
   <div class="pgrid" id="pgrid"></div>
   <h2 class="sec">道具カード</h2>
   <p class="hint2">置いた武将に1枚まで付けて使います。使ったら捨て札です。</p>
   <div class="items" id="items"></div>
-  <footer>絵は「戦国武将ちびキャラ図鑑2」PDFより。統率は最大で率いたことのある兵数（推定）による10段階（20万以上＝10、10万＝9、5万＝8、3万＝7、2.5万＝6、2万＝5、1万＝4、7千＝3、1千＝2、それ未満＝1）。政治は「戦国ランキング」の順位を10段階にしたもの（30人中の順位を3人ずつ区切り、1〜3位＝10、4〜6位＝9 … 28〜30位＝1）。武勇は個人の武功・寡兵での戦果・敵や他家からの評価による目安で、伝承を含みます。いずれも目安で、歴史学上の定説ではありません。生没年は通説に拠ります。<br>
-  城・戦場カードの絵は「日本の名城30選 かわいいイラスト集」PDFより。競う能力は、大軍の攻防や大きな城郭で知られる場所＝統率、少ない兵での籠城・撃退で知られる場所＝武勇、城下町や交易で栄えた場所（「戦国ランキング」の豊かさが軍事より上位）＝政治としました。得点は「戦国ランキング」の順位（統率・武勇の場所は軍事、政治の場所は豊かさの順位）で32枚を並べ、上から約3枚ずつ10〜1点としました（同じ順位は同じ点。ランキングにない関ヶ原は1位、真田丸は4〜5位、三方ヶ原は9〜10位相当として扱いました）。4点以下の場所は褒美付きで、統率・武勇の城では城兵を召し抱える意味で武将札、政治の城では城下の名物として道具札をもらえます（3〜4点は1枚、1〜2点は2枚）。</footer>
+  <footer>武将の絵は「戦国武将ちびキャラ図鑑2」、足軽の絵は「足軽」PDFより。足軽の能力値は兵種の役割による目安です。統率は最大で率いたことのある兵数（推定）による10段階（20万以上＝10、10万＝9、5万＝8、3万＝7、2.5万＝6、2万＝5、1万＝4、7千＝3、1千＝2、それ未満＝1）。政治は「戦国ランキング」の順位を10段階にしたもの（30人中の順位を3人ずつ区切り、1〜3位＝10、4〜6位＝9 … 28〜30位＝1）。武勇は個人の武功・寡兵での戦果・敵や他家からの評価による目安で、伝承を含みます。いずれも目安で、歴史学上の定説ではありません。生没年は通説に拠ります。<br>
+  城・戦場カードの絵は「日本の名城30選 かわいいイラスト集」PDFより。競う能力は、大軍の攻防や大きな城郭で知られる場所＝統率、少ない兵での籠城・撃退で知られる場所＝武勇、城下町や交易で栄えた場所（「戦国ランキング」の豊かさが軍事より上位）＝政治としました。得点は「戦国ランキング」の順位（統率・武勇の場所は軍事、政治の場所は豊かさの順位）で32枚を並べ、上から約3枚ずつ10〜1点としました（同じ順位は同じ点。ランキングにない関ヶ原は1位、真田丸は4〜5位、三方ヶ原は9〜10位相当として扱いました）。褒美：統率・武勇の城はすべて武将札がもらえます（城兵を召し抱える意味。5点以上と3〜4点は1枚、1〜2点は2枚）。政治の城は4点以下のときだけ、城下の名物として道具札がもらえます（3〜4点は1枚、1〜2点は2枚）。戦場には褒美はありません。</footer>
 </div>
 
 <script>
-const REGIONS={"東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","北陸":"#5c5a8a","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","四国":"#a0522d","九州":"#3f4d6b"};
+const REGIONS={"東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","北陸":"#5c5a8a","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","四国":"#a0522d","九州":"#3f4d6b","足軽":"#6b5a45"};
 const W=[
  ["date_masamune","伊達政宗","だて まさむね",1567,1636,"東北","陸奥","独眼竜","幼くして右目を失いながら、二十代で奥州南部をほぼ手中に収めた。豊臣・徳川の世を巧みに渡り、仙台藩六十二万石の礎を築く。慶長遣欧使節を送るなど海外にも目を向けた。","三日月の前立て・眼帯"],
  ["mogami_yoshiaki","最上義光","もがみ よしあき",1546,1614,"東北","出羽","羽州の狐","謀略と武勇で出羽の国人衆をまとめ、最上家の最盛期を築いた。慶長出羽合戦では上杉の大軍を退け、山形五十七万石の大大名となる。伊達政宗の伯父にあたる。","長谷堂城の攻防"],
@@ -303,7 +304,10 @@ const ABIL={
  matsunaga_hisahide:["平蜘蛛の道連れ","負けるとき引き分けにする"],
  ishida_mitsunari:["三献茶","別の場所の味方全員の値+1"],
  mori_motonari:["三本の矢","3か所すべてに味方がいれば味方全員の値+1"],
- shimazu_yoshihiro:["島津の退き口","負けたとき相手が得る点を3減らす"]
+ shimazu_yoshihiro:["島津の退き口","負けたとき相手が得る点を3減らす"],
+ ashigaru_yari:["槍衾","別の場所に槍足軽がいれば自分の値+1"],
+ ashigaru_yumi:["遠矢","相手の値-1"],
+ ashigaru_teppo:["三段撃ち","武勇で競う場所なら自分の値+2"]
 };
 const ITEMS=[
  {id:"nihongo",name:"名槍・日本号",g:"槍",type:"武器",desc:"武勇で競う場所なら値+3"},
@@ -339,13 +343,28 @@ const SIZE={satake_yoshishige:[190, 437],
  ishida_mitsunari:[170, 370],
  mori_motonari:[256, 386],
  akechi_mitsuhide:[204, 370],
- shimazu_yoshihiro:[326, 335]};
+ shimazu_yoshihiro:[326, 335],
+ ashigaru_yari:[197, 456], ashigaru_yumi:[218, 458], ashigaru_teppo:[256, 361]};
 /* 図鑑2に載っている武将（図鑑2の並び順） */
 const ORDER=["date_masamune","mogami_yoshiaki","satake_yoshishige","hojo_ujiyasu","takeda_shingen","uesugi_kenshin",
  "oda_nobunaga","toyotomi_hideyoshi","tokugawa_ieyasu","imagawa_yoshimoto","honda_tadakatsu","sanada_nobushige",
  "kuroda_kanbei","matsunaga_hisahide","ishida_mitsunari","mori_motonari","akechi_mitsuhide","shimazu_yoshihiro"];
 const data=ORDER.map(id=>W.find(w=>w[0]===id)).map((w,i)=>{const r=RANK[w[0]];const v=VAL[w[0]];const m=TROOP[w[0]];const s=[m[0],lv(r[1]),v[0]];
   return {id:w[0],name:w[1],kana:w[2],b:w[3],d:w[4],region:w[5],prov:w[6],alias:w[7],bio:w[8],feat:w[9],idx:i,rk:[r[0],r[1]],troops:m[1],why:[m[2],r[3],v[1]],s,total:s[0]+s[1]+s[2]}});
+
+/* ===== 足軽（足軽.pdf より）：ゲームでは各自が9枚（各3枚）持つ基本の札 ===== */
+const ASHI=[
+ {id:"ashigaru_yari",name:"槍足軽",kana:"やりあしがる",alias:"長柄組",feat:"長柄槍",s:[2,1,3],
+  bio:"長柄槍を持つ足軽。長いものは三間半（約6.4m）にもなった。隊列を組んで槍先を揃え、敵の突撃を食い止めた。合戦で最も数の多い兵だった。",
+  why:["足軽の主力。組頭の指揮で隊列を組んで戦う","政治には関わらない","長柄槍の槍衾で敵の突撃を止める"]},
+ {id:"ashigaru_yumi",name:"弓足軽",kana:"ゆみあしがる",alias:"弓組",feat:"弓矢",s:[3,1,2],
+  bio:"弓で戦う足軽。合戦は両軍が矢を射ち合う「矢合わせ」から始まることが多かった。鉄砲が広まった後も、連射の速さを生かして使われ続けた。",
+  why:["組頭の号令で一斉に射て、合戦の口火を切る","政治には関わらない","離れた敵を射るが、接近戦は苦手"]},
+ {id:"ashigaru_teppo",name:"鉄砲足軽",kana:"てっぽうあしがる",alias:"鉄砲組",feat:"火縄銃",s:[2,1,2],
+  bio:"火縄銃を持つ足軽。1543年の鉄砲伝来から急速に広まり、長篠の戦いなどで威力を見せた。弾込めに時間がかかるため、組で交代しながら撃った。",
+  why:["鉄砲組として組頭の指揮で動く","政治には関わらない","一発の威力は大きいが弾込めが遅い。交代で撃つ「三段撃ち」は伝承とされる"]}
+].map((a,i)=>({...a,region:"足軽",prov:"諸国",b:null,d:null,idx:100+i,rk:null,troops:0,total:a.s[0]+a.s[1]+a.s[2]}));
+data.push(...ASHI);
 
 const grid=document.getElementById("grid"),chips=document.getElementById("chips"),sortSel=document.getElementById("sort"),cnt=document.getElementById("cnt");
 let region="すべて";
@@ -359,17 +378,18 @@ function card(w){
         <span class="plate">${plateName(w.name)}</span><span class="region">${w.region}</span>
         <span class="alias">${w.alias}</span></div>
       <div class="info">
-        <div class="namebar"><span class="kana">${w.kana}</span><span class="years">${w.b}–${w.d}</span></div>
+        <div class="namebar"><span class="kana">${w.kana}</span><span class="years">${w.b?`${w.b}–${w.d}`:"戦国時代"}</span></div>
         <dl class="stats">${bars}</dl>
         <div class="abil"><small>固有能力</small><b>${ABIL[w.id][0]}</b></div>
+        <p class="abeff">${ABIL[w.id][1]}</p>
       </div>
     </div>
     <div class="face back">
       <div class="head"><span class="vname">${plateName(w.name)}</span>
-        <div class="meta"><strong>${w.alias}</strong><span>${w.kana}</span><span>${w.prov}（${w.region}）</span><span>${w.b}年 – ${w.d}年</span></div></div>
+        <div class="meta"><strong>${w.alias}</strong><span>${w.kana}</span><span>${w.prov}（${w.region}）</span><span>${w.b?`${w.b}年 – ${w.d}年`:"各地の大名に仕えた兵"}</span></div></div>
       <p class="bio">${w.bio}</p>
       <div class="abtxt"><b>${ABIL[w.id][0]}</b><span>${ABIL[w.id][1]}</span></div>
-      <dl class="ranks">${LAB.map((l,k)=>`<div><dt>${l} <b>${k===1?w.rk[k]+"位":w.s[k]}</b></dt><dd>${w.why[k]}</dd></div>`).join("")}</dl>
+      <dl class="ranks">${LAB.map((l,k)=>`<div><dt>${l} <b>${k===1&&w.rk?w.rk[k]+"位":w.s[k]}</b></dt><dd>${w.why[k]}</dd></div>`).join("")}</dl>
       <div class="feat">ゆかり：<b>${w.feat}</b><span class="total">総合 <b>${w.total}</b>/30</span></div>
     </div>
   </div></button>`;
@@ -378,11 +398,11 @@ function render(){
   let list=data.filter(w=>region==="すべて"||w.region===region);
   const k=sortSel.value;
   if(k==="total")list.sort((a,b)=>b.total-a.total);
-  else if(k==="born")list.sort((a,b)=>a.b-b.b);
+  else if(k==="born")list.sort((a,b)=>(a.b||9999)-(b.b||9999));
   else if(k==="mil")list.sort((a,b)=>b.troops-a.troops);
   else if(k==="val")list.sort((a,b)=>b.s[2]-a.s[2]);
-  else if(k==="pol")list.sort((a,b)=>a.rk[1]-b.rk[1]);
-  if(k==="total")list.sort((a,b)=>b.total-a.total||a.rk[1]-b.rk[1]);
+  else if(k==="pol")list.sort((a,b)=>(a.rk?a.rk[1]:99)-(b.rk?b.rk[1]:99));
+  if(k==="total")list.sort((a,b)=>b.total-a.total||(a.rk?a.rk[1]:99)-(b.rk?b.rk[1]:99));
   grid.innerHTML=list.map(card).join("");
   cnt.textContent=list.length;
 }
@@ -435,7 +455,7 @@ const PL=[
  ["azuchi","安土城","あづちじょう","滋賀県","城","pol",8,"石垣の上の華やかな天主／安土山にそびえる天主","織田信長が琵琶湖のほとりに築いた城。豪華な天主と楽市楽座の城下町で知られたが、本能寺の変の後に焼失した。",["oda_nobunaga","akechi_mitsuhide"],[29,5]],
  ["ichijodani","一乗谷城","いちじょうだにじょう","福井県","城","pol",9,"谷あいに広がる城と町／山に守られた城郭","朝倉氏の本拠。谷あいに京風の城下町が栄えたが、1573年に信長に攻められ焼失した。",["oda_nobunaga"],[30,4]]
 ];
-const RW={okayama:["i",1],yanagawa:["w",1],iimori:["i",1],miki:["w",1],tottori:["w",1],takatenjin:["w",1],minowa:["w",2],takamatsu:["w",2],tamonyama:["i",2],hamamatsu:["i",2],shigisan:["w",2],hachioji:["w",2]}; /* 褒美：w=武将札, i=道具札, 枚数 */
+const RW={odawara:["w",1],kumamoto:["w",1],himeji:["w",1],sanadamaru:["w",1],gassantoda:["w",1],kasugayama:["w",1],nanao:["w",1],odani:["w",1],koriyama:["w",1],ueda:["w",1],karasawayama:["w",1],okayama:["i",1],yanagawa:["w",1],iimori:["i",1],miki:["w",1],tottori:["w",1],takatenjin:["w",1],minowa:["w",2],takamatsu:["w",2],tamonyama:["i",2],hamamatsu:["i",2],shigisan:["w",2],hachioji:["w",2]}; /* 褒美：w=武将札, i=道具札, 枚数 */
 const CRK={odawara:["総構え、謙信・信玄を退ける","関東有数の城下町"],kumamoto:["高石垣と多数の櫓","肥後の政治・経済拠点"],himeji:["複雑な縄張り","山陽道の要衝"],gassantoda:["大内軍を撃退","山陰支配の拠点"],kasugayama:["大規模な山城","港と青苧交易"],edo:["台地と堀を活用","水運と都市開発"],nanao:["謙信の攻撃に長く抵抗","能登畠山文化"],odani:["信長に数年抵抗","北近江の街道沿い"],koriyama:["尼子の大軍を撃退","毛利の本拠"],ueda:["徳川軍を二度撃退","地域規模の城下"],karasawayama:["謙信の攻撃を何度も防ぐ","佐野氏の地域拠点"],yanagawa:["水堀が巡る要害","筑後の穀倉地帯"],miki:["2年近い籠城","播磨東部の拠点"],tottori:["急峻だが兵糧攻めに屈する","因幡の地域拠点"],takatenjin:["険しい要害","軍事拠点の性格が強い"],minowa:["武田の侵攻に抵抗","西上野の拠点"],takamatsu:["沼地が守るが水攻めに弱い","城下は小規模"],gifu:["険しいが落城例あり","楽市で繁栄"],shigisan:["山城だが落城","大和・河内の境"],hiroshima:["川と堀で防御","瀬戸内の水運"],hachioji:["堅固な山城も短期で落城","北条の支城下町"],okayama:["旭川を堀に利用","街道と水運"],iimori:["山の地形を活用","畿内支配の拠点"],hamamatsu:["徳川の対武田拠点","東海道の要地"],tamonyama:["先進的な櫓","奈良を押さえる"],kannonji:["大規模だが信長侵攻時に放棄","楽市と街道"],kiyosu:["平城で地形の守りは弱め","尾張の交通・商業中心"],azuchi:["権威の誇示も重視、短命","楽市楽座と琵琶湖水運"],ichijodani:["本拠放棄で活かせず","京風文化の栄えた城下町"]};
 const WN=Object.fromEntries(W.map(w=>[w[0],w[1].replace(/（.*）/,"")]));
 function pcard(p){
