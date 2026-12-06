@@ -163,8 +163,8 @@ footer{margin-top:36px;font-size:12px;color:var(--ink-soft);border-top:1px solid
 
 <div class="wrap">
   <header>
-    <h1>戦国武将カード<small>ちびキャラ図鑑2より 十八将と足軽三種</small></h1>
-    <div class="count"><b id="cnt">21</b>枚</div>
+    <h1>戦国武将カード<small>ちびキャラ図鑑2・3より 十八将と侍・足軽・文官</small></h1>
+    <div class="count"><b id="cnt">26</b>枚</div>
   </header>
   <div class="controls">
     <div class="chips" id="chips" role="group" aria-label="地方で絞り込み"></div>
@@ -179,7 +179,7 @@ footer{margin-top:36px;font-size:12px;color:var(--ink-soft);border-top:1px solid
       </select>
     </label>
   </div>
-  <p class="hint">札を押すと裏返り、略伝と能力値の根拠が読めます。ゲームでは足軽（槍・弓・鉄砲 各3枚）が最初の手札になり、名のある武将は城の褒美でだけ手に入ります。</p>
+  <p class="hint">札を押すと裏返り、略伝と能力値の根拠が読めます。ゲームでは足軽・文官・侍の8種（各3枚）が各自の初期札の山札になり、名のある武将は城の褒美でだけ手に入ります。</p>
   <div class="grid" id="grid"></div>
   <h2 class="sec">城・戦場カード</h2>
   <p class="hint2">武将を置いて競う場所の札です。札ごとに競う能力（統率・政治・武勇）と、勝つと得る点（1〜10）が決まっています。統率・武勇の城では武将札、点の低い政治の城では道具札が褒美としてもらえます。押すと裏返り、由来が読めます。</p>
@@ -188,12 +188,12 @@ footer{margin-top:36px;font-size:12px;color:var(--ink-soft);border-top:1px solid
   <h2 class="sec">道具カード</h2>
   <p class="hint2">置いた武将に1枚まで付けて使います。使ったら捨て札です。</p>
   <div class="items" id="items"></div>
-  <footer>武将の絵は「戦国武将ちびキャラ図鑑2」、足軽の絵は「足軽」PDFより。足軽の能力値は兵種の役割による目安です。統率は最大で率いたことのある兵数（推定）による10段階（20万以上＝10、10万＝9、5万＝8、3万＝7、2.5万＝6、2万＝5、1万＝4、7千＝3、1千＝2、それ未満＝1）。政治は「戦国ランキング」の順位を10段階にしたもの（30人中の順位を3人ずつ区切り、1〜3位＝10、4〜6位＝9 … 28〜30位＝1）。武勇は個人の武功・寡兵での戦果・敵や他家からの評価による目安で、伝承を含みます。いずれも目安で、歴史学上の定説ではありません。生没年は通説に拠ります。<br>
+  <footer>武将の絵は「戦国武将ちびキャラ図鑑2」、足軽の絵は「足軽」、侍（騎馬武者・奉行人）と文官（物書・算用者・手代）の絵は「戦国武将ちびキャラ図鑑3」PDFより。侍は足軽や文官より一つ上の中級職として、能力値を少し高くしています。これらの能力値は役割による目安です。統率は最大で率いたことのある兵数（推定）による10段階（20万以上＝10、10万＝9、5万＝8、3万＝7、2.5万＝6、2万＝5、1万＝4、7千＝3、1千＝2、それ未満＝1）。政治は「戦国ランキング」の順位を10段階にしたもの（30人中の順位を3人ずつ区切り、1〜3位＝10、4〜6位＝9 … 28〜30位＝1）。武勇は個人の武功・寡兵での戦果・敵や他家からの評価による目安で、伝承を含みます。いずれも目安で、歴史学上の定説ではありません。生没年は通説に拠ります。<br>
   城・戦場カードの絵は「日本の名城30選 かわいいイラスト集」PDFより。競う能力は、大軍の攻防や大きな城郭で知られる場所＝統率、少ない兵での籠城・撃退で知られる場所＝武勇、城下町や交易で栄えた場所（「戦国ランキング」の豊かさが軍事より上位）＝政治としました。得点は「戦国ランキング」の順位（統率・武勇の場所は軍事、政治の場所は豊かさの順位）で32枚を並べ、上から約3枚ずつ10〜1点としました（同じ順位は同じ点。ランキングにない関ヶ原は1位、真田丸は4〜5位、三方ヶ原は9〜10位相当として扱いました）。褒美：統率・武勇の城はすべて武将札がもらえます（城兵を召し抱える意味。5点以上と3〜4点は1枚、1〜2点は2枚）。政治の城は4点以下のときだけ、城下の名物として道具札がもらえます（3〜4点は1枚、1〜2点は2枚）。戦場には褒美はありません。</footer>
 </div>
 
 <script>
-const REGIONS={"東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","北陸":"#5c5a8a","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","四国":"#a0522d","九州":"#3f4d6b","足軽":"#6b5a45"};
+const REGIONS={"東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","北陸":"#5c5a8a","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","四国":"#a0522d","九州":"#3f4d6b","侍":"#8a6a24","足軽":"#6b5a45","文官":"#4f5f73"};
 const W=[
  ["date_masamune","伊達政宗","だて まさむね",1567,1636,"東北","陸奥","独眼竜","幼くして右目を失いながら、二十代で奥州南部をほぼ手中に収めた。豊臣・徳川の世を巧みに渡り、仙台藩六十二万石の礎を築く。慶長遣欧使節を送るなど海外にも目を向けた。","三日月の前立て・眼帯"],
  ["mogami_yoshiaki","最上義光","もがみ よしあき",1546,1614,"東北","出羽","羽州の狐","謀略と武勇で出羽の国人衆をまとめ、最上家の最盛期を築いた。慶長出羽合戦では上杉の大軍を退け、山形五十七万石の大大名となる。伊達政宗の伯父にあたる。","長谷堂城の攻防"],
@@ -307,7 +307,12 @@ const ABIL={
  shimazu_yoshihiro:["島津の退き口","負けたとき相手が得る点を3減らす"],
  ashigaru_yari:["槍衾","別の場所に槍足軽がいれば自分の値+1"],
  ashigaru_yumi:["遠矢","相手の値-1"],
- ashigaru_teppo:["三段撃ち","武勇で競う場所なら自分の値+2"]
+ ashigaru_teppo:["三段撃ち","武勇で競う場所なら自分の値+2"],
+ kiba_musha:["騎馬突撃","相手が足軽なら自分の値+2"],
+ bugyonin:["差配","別の場所に味方の文官がいれば自分の値+2"],
+ monokaki:["記録","政治で競う場所なら自分の値+1"],
+ sanyosha:["算盤勘定","勝てば得る点+1"],
+ tedai:["使い走り","負けても捨て札にならず手札に戻る"]
 };
 const ITEMS=[
  {id:"nihongo",name:"名槍・日本号",g:"槍",type:"武器",desc:"武勇で競う場所なら値+3"},
@@ -344,7 +349,8 @@ const SIZE={satake_yoshishige:[190, 437],
  mori_motonari:[256, 386],
  akechi_mitsuhide:[204, 370],
  shimazu_yoshihiro:[326, 335],
- ashigaru_yari:[197, 456], ashigaru_yumi:[218, 458], ashigaru_teppo:[256, 361]};
+ ashigaru_yari:[197, 456], ashigaru_yumi:[218, 458], ashigaru_teppo:[256, 361],
+ kiba_musha:[356, 442], bugyonin:[222, 458], monokaki:[240, 441], sanyosha:[186, 449], tedai:[190, 441]};
 /* 図鑑2に載っている武将（図鑑2の並び順） */
 const ORDER=["date_masamune","mogami_yoshiaki","satake_yoshishige","hojo_ujiyasu","takeda_shingen","uesugi_kenshin",
  "oda_nobunaga","toyotomi_hideyoshi","tokugawa_ieyasu","imagawa_yoshimoto","honda_tadakatsu","sanada_nobushige",
@@ -365,6 +371,25 @@ const ASHI=[
   why:["鉄砲組として組頭の指揮で動く","政治には関わらない","一発の威力は大きいが弾込めが遅い。交代で撃つ「三段撃ち」は伝承とされる"]}
 ].map((a,i)=>({...a,region:"足軽",prov:"諸国",b:null,d:null,idx:100+i,rk:null,troops:0,total:a.s[0]+a.s[1]+a.s[2]}));
 data.push(...ASHI);
+/* ===== 中級の侍と下級の文官（戦国武将ちびキャラ図鑑3 より） ===== */
+const RANKS=[
+ {id:"kiba_musha",name:"騎馬武者",kana:"きばむしゃ",region:"侍",alias:"馬上の侍",feat:"馬と槍",s:[4,1,5],
+  bio:"馬に乗って戦う武士。足軽を率いる立場で、甲冑を着けて槍をとり、合戦では突撃や追撃を担った。馬を持てるのは、一定の身分と禄のある者に限られた。",
+  why:["足軽を率いて一隊を指揮する","所領の経営は主君や奉行に任せる","馬上の槍働きで手柄を立てる"]},
+ {id:"bugyonin",name:"奉行人",kana:"ぶぎょうにん",region:"侍",alias:"政務の執行役",feat:"命令書",s:[3,5,2],
+  bio:"主君の命を受けて政務を取り仕切る役人。土地の訴えや年貢の取り立て、城や堤の普請などを受け持ち、配下の物書や算用者を使って実務を進めた。",
+  why:["配下の役人や人足を差配する","命令書を出し、訴えや年貢を取り扱う","刀は差すが、戦場での働きは少ない"]},
+ {id:"monokaki",name:"物書",kana:"ものかき",region:"文官",alias:"書き役",feat:"筆と巻物",s:[1,3,1],
+  bio:"文書づくりと記録を受け持つ下役。主君や奉行の命令を書状にまとめ、出来事や取り決めを帳面に書き留めた。",
+  why:["人を率いる役目はない","書状と記録で政務を支える","戦場には出ない"]},
+ {id:"sanyosha",name:"算用者",kana:"さんようしゃ",region:"文官",alias:"勘定役",feat:"算盤と帳簿",s:[2,3,1],
+  bio:"算盤で年貢や兵糧の勘定をした役人。出入りを計算して帳簿をつけ、戦のときは兵糧や物資の手配も支えた。",
+  why:["兵糧や物資の手配で軍を支える","年貢と帳簿の勘定を受け持つ","戦場には出ない"]},
+ {id:"tedai",name:"手代",kana:"てだい",region:"文官",alias:"主人の名代",feat:"帳面と包み",s:[1,2,2],
+  bio:"代官や商家に仕え、主人の代わりに年貢の取り立てや品物の受け渡しをした下役。各地を行き来して用を足した。",
+  why:["人を率いる役目はない","取り立てや受け渡しの実務を担う","道中の荷を守る程度の腕はある"]}
+].map((a,i)=>({...a,prov:"諸国",b:null,d:null,idx:110+i,rk:null,troops:0,total:a.s[0]+a.s[1]+a.s[2]}));
+data.push(...RANKS);
 
 const grid=document.getElementById("grid"),chips=document.getElementById("chips"),sortSel=document.getElementById("sort"),cnt=document.getElementById("cnt");
 let region="すべて";
@@ -386,7 +411,7 @@ function card(w){
     </div>
     <div class="face back">
       <div class="head"><span class="vname">${plateName(w.name)}</span>
-        <div class="meta"><strong>${w.alias}</strong><span>${w.kana}</span><span>${w.prov}（${w.region}）</span><span>${w.b?`${w.b}年 – ${w.d}年`:"各地の大名に仕えた兵"}</span></div></div>
+        <div class="meta"><strong>${w.alias}</strong><span>${w.kana}</span><span>${w.prov}（${w.region}）</span><span>${w.b?`${w.b}年 – ${w.d}年`:w.region==="足軽"?"各地の大名に仕えた兵":w.region==="侍"?"足軽より一つ上の中級の侍":"大名や代官に仕えた下役"}</span></div></div>
       <p class="bio">${w.bio}</p>
       <div class="abtxt"><b>${ABIL[w.id][0]}</b><span>${ABIL[w.id][1]}</span></div>
       <dl class="ranks">${LAB.map((l,k)=>`<div><dt>${l} <b>${k===1&&w.rk?w.rk[k]+"位":w.s[k]}</b></dt><dd>${w.why[k]}</dd></div>`).join("")}</dl>

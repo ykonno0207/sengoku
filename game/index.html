@@ -284,7 +284,7 @@ const WARLORDS=[
  ["mori_motonari","毛利元就","中国",7,9],["akechi_mitsuhide","明智光秀","近畿",4,6],["shimazu_yoshihiro","島津義弘","九州",4,2]
 ].map(([id,name,region,mil,pol])=>({id,name,region,mil,pol,val:VAL[id]}));
 const W=Object.fromEntries(WARLORDS.map(w=>[w.id,w]));
-const RC={"足軽":"#6b5a45","東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","九州":"#3f4d6b"};
+const RC={"足軽":"#6b5a45","侍":"#8a6a24","文官":"#4f5f73","東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","九州":"#3f4d6b"};
 
 /* 場所札：戦場は統率、城下の栄えた城は政治、奮戦で知られる場所は武勇で競う（試作用の仮データ） */
 /* 城・戦場札（「日本の名城30選 かわいいイラスト集」より。カードページと同じ内容） */
@@ -343,7 +343,7 @@ const DETAIL={date_masamune:{"kana":"だて まさむね","b":1567,"d":1636,"ali
  shimazu_yoshihiro:{"kana":"しまづ よしひろ","b":1535,"d":1619,"alias":"鬼島津","bio":"兄・義久を支え、九州制覇の戦いで先陣を担った猛将。朝鮮の泗川で大軍を破り、関ヶ原では敵中突破の退却「島津の退き口」で生還した。","size":[326,335],"why":["約1万・慶長の役（1597〜98）","30人中27位。統治は兄・義久の役割が大","木崎原で約300の兵で伊東軍約3千を破る。関ヶ原では敵中を突破して退却"]}};
 const P=Object.fromEntries(PLACES.map(p=>[p.id,p]));
 const MODE={mil:"統率",pol:"政治",val:"武勇"};
-const ROUNDS=5, HAND=3; /* 全5戦×3か所＝1局で15か所。毎戦、手札が3枚になるまで足軽を引く */
+const ROUNDS=5, HAND=3; /* 全5戦×3か所＝1局で15か所。毎戦、手札が3枚になるまで初期札（足軽・文官・侍）を引く */
 
 /* ===== 固有能力と道具（カードページと共通のデータ） ===== */
 const ABIL={
@@ -367,25 +367,43 @@ const ABIL={
  shimazu_yoshihiro:["島津の退き口","負けたとき相手が得る点を3減らす"],
  ashigaru_yari:["槍衾","別の場所に槍足軽がいれば自分の値+1"],
  ashigaru_yumi:["遠矢","相手の値-1"],
- ashigaru_teppo:["三段撃ち","武勇で競う場所なら自分の値+2"]
+ ashigaru_teppo:["三段撃ち","武勇で競う場所なら自分の値+2"],
+ kiba_musha:["騎馬突撃","相手が足軽なら自分の値+2"],
+ bugyonin:["差配","別の場所に味方の文官がいれば自分の値+2"],
+ monokaki:["記録","政治で競う場所なら自分の値+1"],
+ sanyosha:["算盤勘定","勝てば得る点+1"],
+ tedai:["使い走り","負けても捨て札にならず手札に戻る"]
 };
-/* ===== 足軽：各自の山札に各3枚。札の識別名は「ashigaru_yari~1」のように番号を付け、データは元の足軽を共有する ===== */
+/* ===== 初期札（足軽・文官・中級の侍）：各自の山札に各種3枚、計24枚。札の識別名は「ashigaru_yari~1」のように番号を付け、データは元の足軽を共有する ===== */
 const ASHI=[
  {id:"ashigaru_yari",name:"槍足軽",region:"足軽",mil:2,pol:1,val:3},
  {id:"ashigaru_yumi",name:"弓足軽",region:"足軽",mil:3,pol:1,val:2},
- {id:"ashigaru_teppo",name:"鉄砲足軽",region:"足軽",mil:2,pol:1,val:2}];
+ {id:"ashigaru_teppo",name:"鉄砲足軽",region:"足軽",mil:2,pol:1,val:2},
+ {id:"monokaki",name:"物書",region:"文官",mil:1,pol:3,val:1},
+ {id:"sanyosha",name:"算用者",region:"文官",mil:2,pol:3,val:1},
+ {id:"tedai",name:"手代",region:"文官",mil:1,pol:2,val:2},
+ {id:"kiba_musha",name:"騎馬武者",region:"侍",mil:4,pol:1,val:5},
+ {id:"bugyonin",name:"奉行人",region:"侍",mil:3,pol:5,val:2}];
 Object.assign(DETAIL,{
  ashigaru_yari:{kana:"やりあしがる",b:null,alias:"長柄組",size:[197,456],bio:"長柄槍を持つ足軽。長いものは三間半（約6.4m）にもなった。隊列を組んで槍先を揃え、敵の突撃を食い止めた。",why:["足軽の主力。組頭の指揮で隊列を組んで戦う","政治には関わらない","長柄槍の槍衾で敵の突撃を止める"]},
  ashigaru_yumi:{kana:"ゆみあしがる",b:null,alias:"弓組",size:[218,458],bio:"弓で戦う足軽。合戦は両軍が矢を射ち合う「矢合わせ」から始まることが多かった。",why:["組頭の号令で一斉に射て、合戦の口火を切る","政治には関わらない","離れた敵を射るが、接近戦は苦手"]},
+ kiba_musha:{kana:"きばむしゃ",b:null,alias:"馬上の侍",size:[356,442],bio:"馬に乗って戦う中級の武士。足軽を率いる立場で、合戦では突撃や追撃を担った。",why:["足軽を率いて一隊を指揮する","所領の経営は主君や奉行に任せる","馬上の槍働きで手柄を立てる"]},
+ bugyonin:{kana:"ぶぎょうにん",b:null,alias:"政務の執行役",size:[222,458],bio:"主君の命を受けて政務を取り仕切る中級の役人。配下の物書や算用者を使って実務を進めた。",why:["配下の役人や人足を差配する","命令書を出し、訴えや年貢を取り扱う","刀は差すが、戦場での働きは少ない"]},
+ monokaki:{kana:"ものかき",b:null,alias:"書き役",size:[240,441],bio:"文書づくりと記録を受け持つ下役。命令を書状にまとめ、取り決めを帳面に書き留めた。",why:["人を率いる役目はない","書状と記録で政務を支える","戦場には出ない"]},
+ sanyosha:{kana:"さんようしゃ",b:null,alias:"勘定役",size:[186,449],bio:"算盤で年貢や兵糧の勘定をした役人。戦のときは兵糧や物資の手配も支えた。",why:["兵糧や物資の手配で軍を支える","年貢と帳簿の勘定を受け持つ","戦場には出ない"]},
+ tedai:{kana:"てだい",b:null,alias:"主人の名代",size:[190,441],bio:"代官や商家に仕え、主人の代わりに年貢の取り立てや品物の受け渡しをした下役。",why:["人を率いる役目はない","取り立てや受け渡しの実務を担う","道中の荷を守る程度の腕はある"]},
  ashigaru_teppo:{kana:"てっぽうあしがる",b:null,alias:"鉄砲組",size:[256,361],bio:"火縄銃を持つ足軽。鉄砲伝来から急速に広まり、長篠の戦いなどで威力を見せた。",why:["鉄砲組として組頭の指揮で動く","政治には関わらない","威力は大きいが弾込めが遅い。交代で撃つ「三段撃ち」は伝承とされる"]}});
 /* 札の上に出す短い効果（1行） */
 const ABS={akechi_mitsuhide:"対信長なら必ず勝つ",oda_nobunaga:"対義元なら必ず勝つ",sanada_nobushige:"対家康なら必ず勝つ",toyotomi_hideyoshi:"相手の能力を無効",
  tokugawa_ieyasu:"引き分けを勝ちに",imagawa_yoshimoto:"東海の味方がいれば+2",takeda_shingen:"戦場なら+2",uesugi_kenshin:"相手の道具を無効",
  date_masamune:"相手の総合が上なら+2",mogami_yoshiaki:"相手の値-2",satake_yoshishige:"武勇の場所なら+2",hojo_ujiyasu:"城なら+2",
  honda_tadakatsu:"負けても手札に戻る",kuroda_kanbei:"城なら相手の値半分",matsunaga_hisahide:"負けを引き分けに",ishida_mitsunari:"他の味方全員+1",
- mori_motonari:"3か所に味方なら全員+1",shimazu_yoshihiro:"負けても相手の点-3",ashigaru_yari:"他に槍足軽がいれば+1",ashigaru_yumi:"相手の値-1",ashigaru_teppo:"武勇の場所なら+2"};
+ mori_motonari:"3か所に味方なら全員+1",shimazu_yoshihiro:"負けても相手の点-3",ashigaru_yari:"他に槍足軽がいれば+1",ashigaru_yumi:"相手の値-1",ashigaru_teppo:"武勇の場所なら+2",
+ kiba_musha:"対足軽なら+2",bugyonin:"味方の文官がいれば+2",monokaki:"政治の場所なら+1",sanyosha:"勝てば得る点+1",tedai:"負けても手札に戻る"};
 const bid=id=>id?String(id).split("~")[0]:id;
-const isAsh=id=>!!id&&bid(id).startsWith("ashigaru_");
+const isAsh=id=>!!id&&ASHI.some(a=>a.id===bid(id)); /* 初期札かどうか */
+const isFoot=id=>!!id&&bid(id).startsWith("ashigaru_");
+const isClerk=id=>!!id&&["monokaki","sanyosha","tedai"].includes(bid(id));
 ASHI.forEach(a=>{W[a.id]=a; for(let n=1;n<=6;n++){const k=a.id+"~"+n; W[k]=a; ABIL[k]=ABIL[a.id]; DETAIL[k]=DETAIL[a.id]}});
 const ashDeck=s=>shuffle(ASHI.flatMap(a=>[1,2,3].map(n=>a.id+"~"+(n+s*3))));
 const ITEMS=[
@@ -407,7 +425,7 @@ const START_ITEMS=2;
 const total=id=>W[id].mil+W[id].pol+W[id].val;
 /* 自分側の条件だけで決まる道具の加算 */
 function itemBonus(it,L){return it==="nihongo"&&L.mode==="val"?3:it==="tanegashima"&&L.kind==="戦場"?2:it==="ozutsu"&&L.kind==="城"?3:it==="masamune"?1:it==="gunbai"&&L.mode==="mil"?3:it==="chaki"&&L.mode==="pol"?3:0}
-function selfBonus(id,L){id=bid(id);return id==="ashigaru_teppo"&&L.mode==="val"?2:id==="takeda_shingen"&&L.kind==="戦場"?2:id==="satake_yoshishige"&&L.mode==="val"?2:id==="hojo_ujiyasu"&&L.kind==="城"?2:0}
+function selfBonus(id,L){id=bid(id);return id==="ashigaru_teppo"&&L.mode==="val"?2:id==="monokaki"&&L.mode==="pol"?1:id==="takeda_shingen"&&L.kind==="戦場"?2:id==="satake_yoshishige"&&L.mode==="val"?2:id==="hojo_ujiyasu"&&L.kind==="城"?2:0}
 const SUREWIN={akechi_mitsuhide:"oda_nobunaga",oda_nobunaga:"imagawa_yoshimoto",sanada_nobushige:"tokugawa_ieyasu"};
 /* 3か所をまとめて判定する。処理順：忍び → 密書 → 秀吉 → 謙信 → 値の加算 → 値の減算 → 勝敗 */
 /* 判定の各段階を「出来事」として記録する（演出と記録に使う）。
@@ -434,6 +452,8 @@ function resolveAll(locs,pl){
       if(x.id==="imagawa_yoshimoto"&&c[s].some((y,j)=>j!==i&&y.id&&W[y.id].region==="東海"))add(2,AB(x.id),A(x.id));
       if(x.id==="date_masamune"&&o.id&&total(o.id)>total(x.id))add(2,AB(x.id),A(x.id));}
     if(has(x,"ashigaru_yari")&&c[s].some((y,j)=>j!==i&&bid(y.id)==="ashigaru_yari"))add(1,AB(x.id),A(x.id));
+    if(has(x,"kiba_musha")&&isFoot(o.id))add(2,AB(x.id),A(x.id));
+    if(has(x,"bugyonin")&&c[s].some((y,j)=>j!==i&&isClerk(y.id)))add(2,AB(x.id),A(x.id));
     if(c[s].some((y,j)=>j!==i&&has(y,"ishida_mitsunari")))add(1,AB("ishida_mitsunari"),A("ishida_mitsunari"));
     if(c[s].every(y=>y.id)&&c[s].some(y=>has(y,"mori_motonari")))add(1,AB("mori_motonari"),A("mori_motonari"));
     if(x.it&&x.iok)add(itemBonus(x.it,L),IM(x.it),IT[x.it].name);
@@ -453,8 +473,9 @@ function resolveAll(locs,pl){
     let pt=w<0?0:L.pt; const back=[[],[]];
     if(w>=0){const win=[a,b][w],los=[a,b][1-w];
       if(use(win,"hayauma")){pt+=3;E.push({k:"pt",by:w,on:w,n:3,...IM("hayauma"),eff:"得る点+3",text:"早馬：得る点+3"})}
+      if(has(win,"sanyosha")){pt+=1;E.push({k:"pt",by:w,on:w,n:1,...AB(win.id),eff:"得る点+1",text:`${A(win.id)}：得る点+1`})}
       if(has(los,"shimazu_yoshihiro")){const np=Math.max(0,pt-3);E.push({k:"pt",by:1-w,on:w,n:np-pt,...AB(los.id),eff:`相手の得る点 ${pt}→${np}`,text:`${A(los.id)}：相手の得る点-3`});pt=np}
-      if(has(los,"honda_tadakatsu")){back[1-w].push(los.id);E.push({k:"back",by:1-w,on:1-w,...AB(los.id),eff:"手札に戻る",text:`${A(los.id)}：手札に戻る`})}
+      if(has(los,"honda_tadakatsu")||has(los,"tedai")){back[1-w].push(los.id);E.push({k:"back",by:1-w,on:1-w,...AB(los.id),eff:"手札に戻る",text:`${A(los.id)}：手札に戻る`})}
       else if(use(los,"kage")){back[1-w].push(los.id);E.push({k:"back",by:1-w,on:1-w,...IM("kage"),eff:`${W[los.id].name}が手札に戻る`,text:`影武者：${W[los.id].name}が手札に戻る`})}
     }
     const order={void:0,add:1,down:2,guard:2};
@@ -593,7 +614,7 @@ function render(anim){
 
   const me=S.pl[view];
   $("handTitle").textContent=`${nameOf(view)}の手札`;
-  $("deckInfo").textContent=`足軽の山札 ${me.adeck.length}枚・武将の山札 ${S.deck.length}枚・場所札 残り${S.placeDeck.length}枚`;
+  $("deckInfo").textContent=`初期札の山札 ${me.adeck.length}枚・武将の山札 ${S.deck.length}枚・場所札 残り${S.placeDeck.length}枚`;
   const hideHand=!placing&&S.mode==="hot";
   $("zoomBtn").hidden=!(placing&&sel);
   let hh=me.hand.map(id=>`<button class="h" type="button" data-id="${id}" aria-pressed="${sel===id}" ${hideHand?"disabled":""}>${hideHand?`<div class="back-card"></div>`:wc(id)}</button>`).join("");
@@ -621,7 +642,7 @@ function hideOv(){$("ov").hidden=true}
 function showTitle(){
   $("panel").innerHTML=`<h2>戦国陣取り</h2>
   <ol class="rules">
-    <li>各自、足軽9枚（槍・弓・鉄砲 各3枚）の山札を持ち、3枚引きます。場所札は毎戦3枚並びます。</li>
+    <li>各自、初期札24枚（足軽：槍・弓・鉄砲、文官：物書・算用者・手代、中級の侍：騎馬武者・奉行人 を各3枚）の山札を持ち、ランダムに3枚引きます。場所札は毎戦3枚並びます。</li>
     <li>名のある武将は、城の褒美（武将札）でしか手に入りません。</li>
     <li>各場所に武将を1枚まで伏せて置きます。置かなくても構いません。</li>
     <li>そろったら一斉に公開。場所ごとに指定された能力（統率・政治・武勇のどれか）が高い方がその場所札を獲得します。</li>
@@ -630,13 +651,13 @@ function showTitle(){
     <li>武将には固有能力があります。「札を見る」で確認できます。</li>
     <li>道具は最初に2枚、毎戦1枚引きます。置いた武将に1枚まで付けて使い、使ったら捨て札です。</li>
     <li>効果は、忍び→内応の密書→秀吉→謙信の順に無効化を決め、値の増加、減少、勝敗の順に処理します。</li>
-    <li>使った足軽は自分の捨て札、武将と道具は共通の捨て札へ。山札が尽きたら捨て札を混ぜて山札に戻します。</li>
-    <li>毎戦、手札が3枚になるまで足軽を引き、全${ROUNDS}戦（場所は全部で15か所）の合計点で競います。</li>
+    <li>使った初期札は自分の捨て札、武将と道具は共通の捨て札へ。山札が尽きたら捨て札を混ぜて山札に戻します。</li>
+    <li>毎戦、手札が3枚に満たなければ初期札の山札から引き、全${ROUNDS}戦（場所は全部で15か所）の合計点で競います。</li>
   </ol>
   <div class="choices">
     <button type="button" data-mode="cpu"><b>CPUと対戦</b><span>1人で遊ぶ</span></button>
     <button type="button" data-mode="hot"><b>2人で対戦</b><span>1台の画面を交代で使う。相手の配置は公開まで見えません</span></button>
-    <button type="button" id="listBtn"><b>能力と道具の一覧</b><span>武将18人・足軽3種の固有能力と道具12枚</span></button>
+    <button type="button" id="listBtn"><b>能力と道具の一覧</b><span>武将18人・初期札8種の固有能力と道具12枚</span></button>
   </div>`;
   $("ov").hidden=false;
 }
