@@ -89,6 +89,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   linear-gradient(160deg,color-mix(in srgb,var(--rc) 30%,#efe4c9),#efe4c9 58%)}
 .wc .art{flex:1;min-height:0}
 /* 小札も全員同じ縮尺（一番高い絵が枠に収まる倍率） */
+.art .ag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:clamp(34px,9vw,52px);color:rgba(43,42,58,.5)}
+.zcard .art .ag{font-size:150px}
 .wc .art img{position:absolute;left:56%;bottom:4%;height:var(--ih);width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(40,25,10,.25))}
 .plate{position:absolute;top:5px;left:5px;z-index:1;background:#f6efdc;color:#1d1a16;border:1.5px solid #2b2a3a;font-family:var(--f-display);font-weight:800;
   writing-mode:vertical-rl;font-size:clamp(9px,2.4vw,13px);letter-spacing:.04em;padding:3px 1px;line-height:1;white-space:nowrap}
@@ -284,7 +286,7 @@ const WARLORDS=[
  ["mori_motonari","毛利元就","中国",7,9],["akechi_mitsuhide","明智光秀","近畿",4,6],["shimazu_yoshihiro","島津義弘","九州",4,2]
 ].map(([id,name,region,mil,pol])=>({id,name,region,mil,pol,val:VAL[id]}));
 const W=Object.fromEntries(WARLORDS.map(w=>[w.id,w]));
-const RC={"足軽":"#6b5a45","侍":"#8a6a24","文官":"#4f5f73","東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","九州":"#3f4d6b"};
+const RC={"足軽":"#6b5a45","侍":"#8a6a24","文官":"#4f5f73","忍び":"#2f3440","東北":"#3d6b8c","関東":"#4b7a4a","甲信越":"#8a3b2c","東海":"#b0782a","近畿":"#7a3f6b","中国":"#2f7c7a","九州":"#3f4d6b"};
 
 /* 場所札：戦場は統率、城下の栄えた城は政治、奮戦で知られる場所は武勇で競う（試作用の仮データ） */
 /* 城・戦場札（「日本の名城30選 かわいいイラスト集」より。カードページと同じ内容） */
@@ -343,7 +345,7 @@ const DETAIL={date_masamune:{"kana":"だて まさむね","b":1567,"d":1636,"ali
  shimazu_yoshihiro:{"kana":"しまづ よしひろ","b":1535,"d":1619,"alias":"鬼島津","bio":"兄・義久を支え、九州制覇の戦いで先陣を担った猛将。朝鮮の泗川で大軍を破り、関ヶ原では敵中突破の退却「島津の退き口」で生還した。","size":[326,335],"why":["約1万・慶長の役（1597〜98）","30人中27位。統治は兄・義久の役割が大","木崎原で約300の兵で伊東軍約3千を破る。関ヶ原では敵中を突破して退却"]}};
 const P=Object.fromEntries(PLACES.map(p=>[p.id,p]));
 const MODE={mil:"統率",pol:"政治",val:"武勇"};
-const ROUNDS=5, HAND=3; /* 全5戦×3か所＝1局で15か所。毎戦、手札が3枚になるまで初期札（足軽・文官・侍）を引く */
+const ROUNDS=5, HAND=3; /* 全5戦×3か所＝1局で15か所。毎戦、手札が3枚になるまで初期札（足軽・文官・侍・忍び）を引く */
 
 /* ===== 固有能力と道具（カードページと共通のデータ） ===== */
 const ABIL={
@@ -372,9 +374,10 @@ const ABIL={
  bugyonin:["差配","別の場所に味方の文官がいれば自分の値+2"],
  monokaki:["記録","政治で競う場所なら自分の値+1"],
  sanyosha:["算盤勘定","勝てば得る点+1"],
- tedai:["使い走り","負けても捨て札にならず手札に戻る"]
+ tedai:["使い走り","負けても捨て札にならず手札に戻る"],
+ ninja:["影働き","相手の固有能力を無効にする"]
 };
-/* ===== 初期札（足軽・文官・中級の侍）：各自の山札に各種3枚、計24枚。札の識別名は「ashigaru_yari~1」のように番号を付け、データは元の足軽を共有する ===== */
+/* ===== 初期札（足軽・文官・中級の侍・忍び）：各自の山札に各種3枚、計27枚。札の識別名は「ashigaru_yari~1」のように番号を付け、データは元の足軽を共有する ===== */
 const ASHI=[
  {id:"ashigaru_yari",name:"槍足軽",region:"足軽",mil:2,pol:1,val:3},
  {id:"ashigaru_yumi",name:"弓足軽",region:"足軽",mil:3,pol:1,val:2},
@@ -383,7 +386,8 @@ const ASHI=[
  {id:"sanyosha",name:"算用者",region:"文官",mil:2,pol:3,val:1},
  {id:"tedai",name:"手代",region:"文官",mil:1,pol:2,val:2},
  {id:"kiba_musha",name:"騎馬武者",region:"侍",mil:4,pol:1,val:5},
- {id:"bugyonin",name:"奉行人",region:"侍",mil:3,pol:5,val:2}];
+ {id:"bugyonin",name:"奉行人",region:"侍",mil:3,pol:5,val:2},
+ {id:"ninja",name:"忍び",region:"忍び",mil:2,pol:2,val:3,glyph:"忍"}]; /* 忍び：イラスト取り込み前のため、絵の代わりに字を出す */
 Object.assign(DETAIL,{
  ashigaru_yari:{kana:"やりあしがる",b:null,alias:"長柄組",size:[197,456],bio:"長柄槍を持つ足軽。長いものは三間半（約6.4m）にもなった。隊列を組んで槍先を揃え、敵の突撃を食い止めた。",why:["足軽の主力。組頭の指揮で隊列を組んで戦う","政治には関わらない","長柄槍の槍衾で敵の突撃を止める"]},
  ashigaru_yumi:{kana:"ゆみあしがる",b:null,alias:"弓組",size:[218,458],bio:"弓で戦う足軽。合戦は両軍が矢を射ち合う「矢合わせ」から始まることが多かった。",why:["組頭の号令で一斉に射て、合戦の口火を切る","政治には関わらない","離れた敵を射るが、接近戦は苦手"]},
@@ -391,6 +395,7 @@ Object.assign(DETAIL,{
  bugyonin:{kana:"ぶぎょうにん",b:null,alias:"政務の執行役",size:[222,458],bio:"主君の命を受けて政務を取り仕切る中級の役人。配下の物書や算用者を使って実務を進めた。",why:["配下の役人や人足を差配する","命令書を出し、訴えや年貢を取り扱う","刀は差すが、戦場での働きは少ない"]},
  monokaki:{kana:"ものかき",b:null,alias:"書き役",size:[240,441],bio:"文書づくりと記録を受け持つ下役。命令を書状にまとめ、取り決めを帳面に書き留めた。",why:["人を率いる役目はない","書状と記録で政務を支える","戦場には出ない"]},
  sanyosha:{kana:"さんようしゃ",b:null,alias:"勘定役",size:[186,449],bio:"算盤で年貢や兵糧の勘定をした役人。戦のときは兵糧や物資の手配も支えた。",why:["兵糧や物資の手配で軍を支える","年貢と帳簿の勘定を受け持つ","戦場には出ない"]},
+ ninja:{kana:"しのび",b:null,alias:"影の者",size:[240,440],bio:"敵地に潜んで様子を探り、うわさを流したり夜討ちや放火をしたりした者たち。伊賀・甲賀の忍びが名高い。",why:["表立って兵を率いることはない","敵の内情を探り、策を支える","闇にまぎれた奇襲を得意とする"]},
  tedai:{kana:"てだい",b:null,alias:"主人の名代",size:[190,441],bio:"代官や商家に仕え、主人の代わりに年貢の取り立てや品物の受け渡しをした下役。",why:["人を率いる役目はない","取り立てや受け渡しの実務を担う","道中の荷を守る程度の腕はある"]},
  ashigaru_teppo:{kana:"てっぽうあしがる",b:null,alias:"鉄砲組",size:[256,361],bio:"火縄銃を持つ足軽。鉄砲伝来から急速に広まり、長篠の戦いなどで威力を見せた。",why:["鉄砲組として組頭の指揮で動く","政治には関わらない","威力は大きいが弾込めが遅い。交代で撃つ「三段撃ち」は伝承とされる"]}});
 /* 札の上に出す短い効果（1行） */
@@ -399,7 +404,7 @@ const ABS={akechi_mitsuhide:"対信長なら必ず勝つ",oda_nobunaga:"対義�
  date_masamune:"相手の総合が上なら+2",mogami_yoshiaki:"相手の値-2",satake_yoshishige:"武勇の場所なら+2",hojo_ujiyasu:"城なら+2",
  honda_tadakatsu:"負けても手札に戻る",kuroda_kanbei:"城なら相手の値半分",matsunaga_hisahide:"負けを引き分けに",ishida_mitsunari:"他の味方全員+1",
  mori_motonari:"3か所に味方なら全員+1",shimazu_yoshihiro:"負けても相手の点-3",ashigaru_yari:"他に槍足軽がいれば+1",ashigaru_yumi:"相手の値-1",ashigaru_teppo:"武勇の場所なら+2",
- kiba_musha:"対足軽なら+2",bugyonin:"味方の文官がいれば+2",monokaki:"政治の場所なら+1",sanyosha:"勝てば得る点+1",tedai:"負けても手札に戻る"};
+ kiba_musha:"対足軽なら+2",bugyonin:"味方の文官がいれば+2",monokaki:"政治の場所なら+1",sanyosha:"勝てば得る点+1",tedai:"負けても手札に戻る",ninja:"相手の能力を無効"};
 const bid=id=>id?String(id).split("~")[0]:id;
 const isAsh=id=>!!id&&ASHI.some(a=>a.id===bid(id)); /* 初期札かどうか */
 const isFoot=id=>!!id&&bid(id).startsWith("ashigaru_");
@@ -442,6 +447,7 @@ function resolveAll(locs,pl){
     const both=(test,fn)=>[0,1].forEach(s=>{const x=c[s][i],o=c[1-s][i];if(test(x))fn(x,o,s)});
     both(x=>use(x,"shinobi"),(x,o,s)=>{if(o.it){o.iok=false;ev[i].push({k:"void",by:s,on:1-s,...IM("shinobi"),eff:`${IT[o.it].name}を無効`,item:1,text:`忍び：${IT[o.it].name}を無効`})}});
     both(x=>use(x,"missho"),(x,o,s)=>{o.ab=false;ev[i].push({k:"void",by:s,on:1-s,...IM("missho"),eff:`「${ABIL[o.id][0]}」を無効`,text:`内応の密書：${A(o.id)}を無効`})});
+    const nj=[0,1].filter(s=>has(c[s][i],"ninja")); nj.forEach(s=>{const x=c[s][i],o=c[1-s][i];o.ab=false;if(ABIL[o.id])ev[i].push({k:"void",by:s,on:1-s,...AB(x.id),eff:`「${ABIL[o.id][0]}」を無効`,text:`${A(x.id)}：${A(o.id)}を無効`})});
     both(x=>has(x,"toyotomi_hideyoshi"),(x,o,s)=>{o.ab=false;ev[i].push({k:"void",by:s,on:1-s,...AB(x.id),eff:`「${ABIL[o.id][0]}」を無効`,text:`${A(x.id)}：${A(o.id)}を無効`})});
     both(x=>has(x,"uesugi_kenshin"),(x,o,s)=>{if(o.it&&o.iok){o.iok=false;ev[i].push({k:"void",by:s,on:1-s,...AB(x.id),eff:`${IT[o.it].name}を無効`,item:1,text:`${A(x.id)}：${IT[o.it].name}を無効`})}});
   });
@@ -488,7 +494,7 @@ function resolveAll(locs,pl){
 let S=null, sel=null, selI=null;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function newGame(mode){
-  S={ver:4, itemDeck:shuffle(ITEMS.map(x=>x.id)), mode, round:1, phase:"place", cur:0, revealed:false,
+  S={ver:5, itemDeck:shuffle(ITEMS.map(x=>x.id)), mode, round:1, phase:"place", cur:0, revealed:false,
      deck:shuffle(WARLORDS.map(w=>w.id)), placeDeck:shuffle(PLACES.map(p=>p.id)), discard:[], itemDiscard:[],
      locs:[], results:[],
      pl:[0,1].map(s=>({hand:[],ihand:[],placed:[null,null,null],items:[null,null,null],won:[],adeck:ashDeck(s),adisc:[]}))};
@@ -581,11 +587,11 @@ function next(){
 
 /* ===== 描画 ===== */
 const $=id=>document.getElementById(id);
-function wc(id,it,info){const w=W[id];return `<div class="wc" data-id="${id}"><div class="art" style="--rc:${RC[w.region]}"><img src="img/${bid(id)}.webp" alt="${w.name}" style="--ih:${(DETAIL[id].size[1]/472*94).toFixed(2)}%"><span class="plate">${w.name}</span><span class="region">${w.region}</span>${info?`<span class="fin">${info.v}</span>`:""}${it?`<span class="itm ${info&&!info.iok?"void":""}" data-itm="1">${IT[it].g} ${IT[it].name}</span>`:""}</div>
+function wc(id,it,info){const w=W[id];return `<div class="wc" data-id="${id}"><div class="art" style="--rc:${RC[w.region]}">${w.glyph?`<span class="ag" aria-hidden="true">${w.glyph}</span>`:`<img src="img/${bid(id)}.webp" alt="${w.name}" style="--ih:${(DETAIL[id].size[1]/472*94).toFixed(2)}%">`}<span class="plate">${w.name}</span><span class="region">${w.region}</span>${info?`<span class="fin">${info.v}</span>`:""}${it?`<span class="itm ${info&&!info.iok?"void":""}" data-itm="1">${IT[it].g} ${IT[it].name}</span>`:""}</div>
   <div class="ab" title="${ABIL[id][0]}：${ABIL[id][1]}"><b>${ABIL[id][0]}</b>${ABS[bid(id)]}</div>
   <div class="st"><span class="m">統<b>${w.mil}</b></span><span class="p">政<b>${w.pol}</b></span><span class="v">武<b>${w.val}</b></span></div></div>`}
 function showZoom(id){const w=W[id],d=DETAIL[id],L=["統率","政治","武勇"],v=[w.mil,w.pol,w.val];
-  $("zoom").innerHTML=`<div class="zbox"><div class="zcard" style="--rc:${RC[w.region]}"><div class="art"><img src="img/${bid(id)}.webp" alt="${w.name}" style="--iw:${(d.size[0]/3.8).toFixed(3)}%"><span class="plate">${w.name}</span><span class="region">${w.region}</span><span class="alias">${d.alias}</span></div>
+  $("zoom").innerHTML=`<div class="zbox"><div class="zcard" style="--rc:${RC[w.region]}"><div class="art">${w.glyph?`<span class="ag" aria-hidden="true">${w.glyph}</span>`:`<img src="img/${bid(id)}.webp" alt="${w.name}" style="--iw:${(d.size[0]/3.8).toFixed(3)}%">`}<span class="plate">${w.name}</span><span class="region">${w.region}</span><span class="alias">${d.alias}</span></div>
   <div class="zinfo"><div><span>${d.kana}</span><span>${d.b?`${d.b}–${d.d}`:"戦国時代の兵"}</span></div>${L.map((l,k)=>`<div><span>${l}</span><span class="pips">${Array.from({length:10},(_,n)=>`<i class="${n<v[k]?(v[k]===10?"on max":"on"):""}"></i>`).join("")}</span><b>${v[k]}</b></div>`).join("")}</div></div>
   <div class="ztext"><div><h3>固有能力：${ABIL[id][0]}</h3><p>${ABIL[id][1]}</p></div><p>${d.bio}</p>${L.map((l,k)=>`<div><h3>${l} ${v[k]}</h3><p>${d.why[k]}</p></div>`).join("")}<button class="menu-btn" id="zoomClose" type="button">閉じる</button></div></div>`;
   $("zoom").hidden=false;$("zoomClose").focus()}
@@ -642,7 +648,7 @@ function hideOv(){$("ov").hidden=true}
 function showTitle(){
   $("panel").innerHTML=`<h2>戦国陣取り</h2>
   <ol class="rules">
-    <li>各自、初期札24枚（足軽：槍・弓・鉄砲、文官：物書・算用者・手代、中級の侍：騎馬武者・奉行人 を各3枚）の山札を持ち、ランダムに3枚引きます。場所札は毎戦3枚並びます。</li>
+    <li>各自、初期札27枚（足軽：槍・弓・鉄砲、文官：物書・算用者・手代、中級の侍：騎馬武者・奉行人、忍び を各3枚）の山札を持ち、ランダムに3枚引きます。場所札は毎戦3枚並びます。</li>
     <li>名のある武将は、城の褒美（武将札）でしか手に入りません。</li>
     <li>各場所に武将を1枚まで伏せて置きます。置かなくても構いません。</li>
     <li>そろったら一斉に公開。場所ごとに指定された能力（統率・政治・武勇のどれか）が高い方がその場所札を獲得します。</li>
@@ -650,7 +656,7 @@ function showTitle(){
     <li>同じ値は引き分けで、誰も獲得しません。置いた側と置かなかった側なら、置いた側の勝ちです。</li>
     <li>武将には固有能力があります。「札を見る」で確認できます。</li>
     <li>道具は最初に2枚、毎戦1枚引きます。置いた武将に1枚まで付けて使い、使ったら捨て札です。</li>
-    <li>効果は、忍び→内応の密書→秀吉→謙信の順に無効化を決め、値の増加、減少、勝敗の順に処理します。</li>
+    <li>効果は、道具の忍び→内応の密書→忍びの札→秀吉→謙信の順に無効化を決め、値の増加、減少、勝敗の順に処理します。</li>
     <li>使った初期札は自分の捨て札、武将と道具は共通の捨て札へ。山札が尽きたら捨て札を混ぜて山札に戻します。</li>
     <li>毎戦、手札が3枚に満たなければ初期札の山札から引き、全${ROUNDS}戦（場所は全部で15か所）の合計点で競います。</li>
   </ol>
@@ -760,7 +766,7 @@ $("panel").addEventListener("click",e=>{
 
 /* 起動：公開更新時は対局を引き継ぐ */
 function start(data){
-  if(data&&data.S&&data.S.ver===4){S=data.S;render();if(S.phase==="handoff")showHandoff();else if(S.phase==="end")showEnd();else hideOv();}
+  if(data&&data.S&&data.S.ver===5){S=data.S;render();if(S.phase==="handoff")showHandoff();else if(S.phase==="end")showEnd();else hideOv();}
   else{newGame("cpu");showTitle();}
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
